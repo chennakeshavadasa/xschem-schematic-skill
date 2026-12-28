@@ -22,15 +22,23 @@ class Kind:
            attributes, so they follow when a size is changed in the window
     body   the texts to use when the body goes to another net than the source and its name stands between
     mos    'n' or 'p' for a transistor
-    lying  the symbol is turned by 90 degrees"""
-    def __init__(self, ref, pins=None, attrs=None, texts=(), body=(), mos="", lying=False):
-        self.ref, self.pins, self.attrs, self.texts, self.body, self.mos, self.lying = ref, pins or {}, attrs or {}, texts, body or texts, mos, lying
+    lying  the symbol is turned by 90 degrees
+    sized  a resistor or a capacitor of the kit: it needs w and l, in um"""
+    def __init__(self, ref, pins=None, attrs=None, texts=(), body=(), mos="", lying=False, sized=False):
+        self.ref, self.pins, self.attrs, self.texts, self.body, self.mos, self.lying, self.sized = ref, pins or {}, attrs or {}, texts, body or texts, mos, lying, sized
 
 
 def beside(size, units):
     """The texts at the right of a transistor whose symbol has its drain and source 20 to the right of the middle: (as usual, with a named body)."""
     return ((("@name", 27, -21, 0.3, NAME), (size, 27, -2, 0.23, VALUE), (units, 27, 12, 0.23, VALUE)),
             (("@name", 27, -31, 0.3, NAME), (size, 27, 5, 0.23, VALUE), (units, 27, 19, 0.23, VALUE)))
+
+
+def passive(expr, unit="", dx=16):
+    """The texts at the right of a resistor or a capacitor: name, value, size. xschem computes the value itself from the size, so it follows when the size is changed in the window. expr: W and L in metres, and other
+    attributes of the symbol in capital letters, with + - * / ( ) and ==. The sizes stand in the file as numbers (7e-06): xschem 3.4.7 cannot compute with 7u."""
+    expr = re.sub(r"\b[A-Z]+\b", lambda m: f"@{m[0].lower()} ", expr)
+    return (("@name", dx, -21, 0.3, NAME), (f"tcleval([to_eng [ev {{{expr}}}]]{unit})", dx, -3, 0.23, VALUE), ("tcleval([ev {@w * 1e6}]u / [ev {@l * 1e6}]u  m @m )", dx, 11, 0.23, VALUE))
 
 
 # xschem's own library: ideal elements and sources, for test benches

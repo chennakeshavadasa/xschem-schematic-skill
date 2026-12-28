@@ -190,7 +190,7 @@ def picture(project, ref, out=None, scale=2):
             im = paint(Image.open(png), re.findall(r"#[0-9a-fA-F]{6}", f.read()))
         info = PngImagePlugin.PngInfo()
         info.add_text("sheet", stamp(project, file[:-4]))
-        os.makedirs(os.path.dirname(out), exist_ok=True)
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
         im.save(out, optimize=True, pnginfo=info)
     return out
 

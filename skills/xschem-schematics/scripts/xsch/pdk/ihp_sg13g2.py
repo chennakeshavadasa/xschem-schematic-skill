@@ -1,10 +1,11 @@
 """IHP SG13G2, 130 nm BiCMOS, the open kit of IHP (IHP-Open-PDK)."""
 import os
 
-from . import IDEAL, NAME, VALUE, Kind, Kit, beside
+from . import IDEAL, Kind, Kit, beside, passive
 
 _MOS, _BODY = beside("@w / @l", "ng @ng  m @m")
 _PR = "sg13g2_pr/"
+_ENDS = dict(P="c0", M="c1")                                       # the plates of a capacitor: P is the upper one of the symbol
 
 
 class SG13G2(Kit):
@@ -17,8 +18,12 @@ class SG13G2(Kit):
     kinds = {
         "nmos": Kind(_PR + "sg13_lv_nmos.sym", texts=_MOS, body=_BODY, mos="n"), "pmos": Kind(_PR + "sg13_lv_pmos.sym", texts=_MOS, body=_BODY, mos="p"),
         "nmos_hv": Kind(_PR + "sg13_hv_nmos.sym", texts=_MOS, body=_BODY, mos="n"), "pmos_hv": Kind(_PR + "sg13_hv_pmos.sym", texts=_MOS, body=_BODY, mos="p"),
-        "rppd": Kind(_PR + "rppd.sym", attrs=dict(b=0, m=1), texts=(("@name", 14, -21, 0.3, NAME), ("@r", 14, -3, 0.23, VALUE), ("@w / @l", 14, 11, 0.23, VALUE))),
-        "mom": Kind(_PR + "cap_cmomf.sym", dict(P="c0", M="c1"), dict(mmin=1, mmax=4, m=1), (("@name", 16, -21, 0.3, NAME), ("@c", 16, -3, 0.23, VALUE), ("@w / @l", 16, 11, 0.23, VALUE))),
+        # the values are those of the formulas in the kit's own symbols (typical corner). The metal capacitor "mom" has the same value at every corner of this kit
+        "rsil": Kind(_PR + "rsil.sym", attrs=dict(m=1), texts=passive("(9e-6 / W + 7 * L / (W + 1e-8)) / M"), sized=True),
+        "rppd": Kind(_PR + "rppd.sym", attrs=dict(b=0, m=1), texts=passive("(7e-5 / W + 260 * ((B + 1) * L + (1.081 * W + 1.8e-7) * B) / (W + 6e-9)) / M"), sized=True),
+        "rhigh": Kind(_PR + "rhigh.sym", attrs=dict(b=0, m=1), texts=passive("(1.6e-4 / W + 1360 * ((B + 1) * L + (1.081 * W + 1.8e-7) * B) / (W - 4e-8)) / M"), sized=True),
+        "mim": Kind(_PR + "cap_cmim.sym", _ENDS, dict(m=1), passive("M * ((W + 1e-8) * (L + 1e-8) * 1.5e-3 + 2 * (W + L + 2e-8) * 4e-11)", "F"), sized=True),
+        "mom": Kind(_PR + "cap_cmomf.sym", _ENDS, dict(mmin=1, mmax=4, m=1), passive("M * ((MMIN == 1) * 0.067 + 0.305 * (MMAX - MMIN + 1)) * W * L * 1e-3", "F"), sized=True),
         **IDEAL,
     }
     gate_file = "sg13g2_{kind}_{size}.sym"

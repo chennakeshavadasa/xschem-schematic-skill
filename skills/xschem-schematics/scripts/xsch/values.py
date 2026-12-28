@@ -46,3 +46,22 @@ def short(v, n=6):
     if isinstance(v, float):
         return float(f"{v:.{n}g}") if math.isfinite(v) else None
     return v
+
+
+def computed(t):
+    """What xschem shows for a text that computes something from the size of a device, as the adapters write it: tcleval([to_eng [ev {...}]]F). Its ev gives four digits, its to_eng a prefix. Empty where a command is
+    left that is not known here."""
+    def ev(m):
+        if not re.fullmatch(r"[-+*/()=.\deE\s]+", m[1]) or "**" in m[1]:       # numbers and signs only
+            return "?"
+        try:
+            return f"{eval(m[1], {'__builtins__': {}}):.4g}"
+        except (SyntaxError, ZeroDivisionError, TypeError, OverflowError):
+            return "?"
+
+    def prefix(m):
+        v = float(m[1])
+        f, u = next(((f, u) for f, u in ((1e12, "T"), (1e9, "G"), (1e6, "M"), (1e3, "k"), (0.1, ""), (1e-3, "m"), (1e-6, "u"), (1e-9, "n"), (1e-12, "p"), (1e-15, "f")) if abs(v) >= f), (1e-18, "a"))
+        return f"{v / (f if u else 1):.5g}{u}" if v else "0"
+    x = re.sub(r"\[to_eng ([-+.\deE]+)\]", prefix, re.sub(r"\[ev \{([^{}\[\]]*)\}\]", ev, t[8:-1]))
+    return "" if "[" in x else x

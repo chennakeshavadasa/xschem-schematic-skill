@@ -3,6 +3,7 @@ import re
 
 from .symfile import turn
 from .texts import EM, LOWER, attributes, height, records, unesc, width
+from .values import computed
 
 
 class Text:
@@ -41,9 +42,10 @@ class Instance:
 
     def show(self, t):
         """A text of the symbol with this instance's attributes in it; what xschem would read from a simulation is left out."""
-        if re.search(r"spice_get|tcleval|ngspice::|@#\d+:|@path", t):
-            return ""
-        return re.sub(r"@(\w+)", lambda m: self.ref.split("/")[-1].rsplit(".", 1)[0] if m[1] == "symname" else self.a.get(m[1], ""), t)
+        full = lambda t: re.sub(r"@(\w+)", lambda m: self.ref.split("/")[-1].rsplit(".", 1)[0] if m[1] == "symname" else self.a.get(m[1], ""), t)  # noqa: E731
+        if t.startswith("tcleval(["):
+            return computed(full(t))
+        return "" if re.search(r"spice_get|tcleval|ngspice::|@#\d+:|@path", t) else full(t)
 
 
 class Drawing:

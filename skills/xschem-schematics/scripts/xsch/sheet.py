@@ -98,7 +98,7 @@ class Sheet:
         """A device of the kit, an ideal element of a bench (the command kinds lists both), or a cell of one's own (its .sym file, for example cells/ota5t.sym).
 
         A transistor stands upright, flip=1 turns its gate to the right. w: width of one unit in um with all its fingers; l: length in um; ng: fingers of one unit; m: equal units side by side. Its body is joined with its
-        source by a wire, or goes to the net that `body` names."""
+        source by a wire, or goes to the net that `body` names. A resistor or a capacitor of the kit gets w, l (in um) and m; its value is shown beside it."""
         k = self.kit.kinds.get(kind)
         if not k:
             if not kind.endswith(".sym"):
@@ -111,10 +111,12 @@ class Sheet:
                 raise Problem(f"{name}: a transistor needs w and l (in um)")
             a = {**k.attrs, **self.kit.mos_attrs(w, l, ng, m), **a}
         else:
-            a = {**({"w": w} if w else {}), **({"l": l} if l else {}), **k.attrs, **({"m": m} if m != 1 else {}), **a}
+            if k.sized and not (w and l):
+                raise Problem(f"{name}: {kind} needs w and l (in um)")
+            a = {**{n: f"{v * 1e-6:g}" if k.sized else v for n, v in (("w", w), ("l", l)) if v}, **k.attrs, **({"m": m} if m != 1 else {}), **a}
         i = self.put(k.ref, name, x, y, 3 if k.lying else rot, flip, k.pins, **a, hide_texts="true")
         for t, dx, dy, size, attr in k.body if body else k.texts:
-            self.out.append(f"T {{{t}}} {x + (-dx if flip else dx):g} {y + dy:g} 0 {flip} {size:g} {size:g} {{name={name} {attr}}}")
+            self.out.append(f"T {{{esc(t)}}} {x + (-dx if flip else dx):g} {y + dy:g} 0 {flip} {size:g} {size:g} {{name={name} {attr}}}")
         if k.mos:
             i.low_ = 34 if body else 27                                  # where the next line of text beside it starts
             if body:
