@@ -89,6 +89,10 @@ class Kit:
         r = self.root()
         return [p for p in (os.path.join(r, f) for f in self.models) if os.path.isdir(p)]
 
+    def missing(self, root):
+        """Files that an installed kit still lacks, as texts: for the command doctor."""
+        return []
+
     # ---- devices ---------------------------------------------------------------------------------------------------------------------------
     def mos(self, model):
         """'n', 'p', or '' for anything that is no transistor."""
@@ -138,7 +142,7 @@ class Kit:
         return "setcs sourcepath = ( $sourcepath " + " ".join(f"$PDK_ROOT/$PDK/{f}" for f in self.models) + " )\nset num_threads=1\n"
 
     def op(self, path, model):
-        """{id, gm, gds, vth, vdsat: ngspice's name of it} for the transistor at this path (instance names from the top, joined by dots, in lower case)."""
+        """{id, gm, gds, vth, vdsat, vgs, vds: ngspice's name of it} for the transistor at this path (instance names from the top, joined by dots, in lower case)."""
         raise NotImplementedError
 
 

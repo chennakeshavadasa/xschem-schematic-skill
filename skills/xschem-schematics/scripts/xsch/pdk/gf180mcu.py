@@ -28,7 +28,7 @@ class GF180MCU(Kit):
     corners = {c: dict(mos=m, res=r, cap=r) for c, m, r in (("tt", "typical", "typical"), ("ss", "ss", "ss"), ("ff", "ff", "ff"), ("sf", "sf", "typical"), ("fs", "fs", "typical"))}
 
     def op(self, path, model):
-        return {k: f"@m.{path}.m0[{v}]" for k, v in dict(id="id", gm="gm", gds="gds", vth="vth", vdsat="vdsat").items()}
+        return {k: f"@m.{path}.m0[{v}]" for k, v in dict(id="id", gm="gm", gds="gds", vth="vth", vdsat="vdsat", vgs="vgs", vds="vds").items()}
 
 
 KIT = GF180MCU()

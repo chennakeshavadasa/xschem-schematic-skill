@@ -78,6 +78,12 @@ class Sheet:
             self._rec = records.of(self.p, self.name, self.bench)
         return self._rec
 
+    def op(self, device, what=None):
+        """The operating point of a transistor from the recorded results: {id, gm, gds, vth, vdsat, vgs, vds, gmid, ...}, or one of these numbers. None while there are no results that belong to this circuit."""
+        name = (device.name_ if isinstance(device, Inst) else device).lower()
+        d = ((self.record or {}).get("dev") or {}).get(name if name.startswith("x") else "x" + name)
+        return d if what is None or d is None else d.get(what)
+
     # ---- circuit ------------------------------------------------------------------------------------------------------------------------------
     def put(self, ref, name, x, y, rot=0, flip=0, pins=None, **a):
         """An instance of any symbol file."""
@@ -213,6 +219,8 @@ class Sheet:
     def current(self, at, value, side="l", size=0.24):
         """The current of a branch, written at the node where the branch meets its supply or its ground, without an arrow. value: amperes, or a text. side: 'l' or 'r' of the node, 'a' above it, 'b' below it. One value for
         one branch: at the ground if the branch ends there, else at the supply. The total of the cell stands at its supply pin."""
+        if value is None:
+            return                                                    # nothing recorded for the present circuit: nothing is written
         h = EM * size
         self.text(at[0] + dict(l=-9, r=9).get(side, 0), at[1] + dict(a=-h - 6, b=2).get(side, -h / 2 + 3), value if isinstance(value, str) else eng(value, "A"), size, CUR, align=dict(l="r", r="l").get(side, "c"))
 
@@ -221,6 +229,13 @@ class Sheet:
         for t in lines:
             self.text(inst.x_ + (-27 if inst.flip_ else 27), inst.y_ + inst.low_, t, size, layer, align="r" if inst.flip_ else "l")
             inst.low_ += 14
+
+    def gmid(self, *insts):
+        """Writes the recorded gm/ID beside each of these transistors."""
+        for i in insts:
+            v = self.op(i, "gmid")
+            if v:
+                self.beside(i, f"gm/ID {sig(v)}")
 
     def matched(self, x1, y1, x2, y2, t, below=True):
         """A dashed frame round devices that must match."""
@@ -375,10 +390,10 @@ class Sheet:
         y = self.text(x, y + 26, "\n".join(wrap(op["head"], 0.22, w)), 0.22, TEXT)
         rows = [("Quantity", "Nominal", "Worst", "Limit", "Worst at")]
         for c in op["checks"].values():
-            f, u = lambda v: sig(v, 4 if abs(v) >= 1000 else 3), c["unit"]  # noqa: E731
+            f, u = lambda v: v if isinstance(v, str) else sig(v, 4 if abs(v) >= 1000 else 3), c["unit"]  # noqa: E731
             lim = f"{f(c['min'])} to {f(c['max'])}" if "min" in c and "max" in c else f">= {f(c['min'])}" if "min" in c else f"<= {f(c['max'])}" if "max" in c else ""
-            worst = f(c["worst"]) if not ("min" in c and "max" in c) else f"{f(c['low'])} to {f(c['high'])}"
-            rows.append((c["what"], f"{f(c['nominal'])} {u}" if c.get("nominal") is not None else "", (f"{worst} {u}", GOOD if c["ok"] else BAD, True) if lim else f"{worst} {u}", f"{lim} {u}" if lim else "", (c["at"], GREY)))
+            worst = "fails" if c["worst"] == "fails" else (f(c["worst"]) if not ("min" in c and "max" in c) else f"{f(c['low'])} to {f(c['high'])}") + f" {u}"
+            rows.append((c["what"], f"{f(c['nominal'])} {u}" if c.get("nominal") is not None else "", (worst, GOOD if c["ok"] else BAD, True) if lim or not c["ok"] else worst, f"{lim} {u}" if lim else "", (c["at"], GREY)))
         r = w / 920
         e = self.table(x, y + 4, [v * r for v in (250, 120, 170, 140, 240)], rows, size)
         self.regions.append(("results", "table", x, y, x + w, e))
@@ -412,8 +427,8 @@ class Sheet:
                 self.text(at + (c + 0.5) * cw, top + lh, h, size, SPEC, True, align="c")
                 for r, row in enumerate(g["v"]):
                     v, bold = row[c], (i, r, c) in worst
-                    if v is None:
-                        self.text(at + (c + 0.5) * cw, top + 5 + (2 + r) * lh, "-", size, GREY, align="c")
+                    if v is None or isinstance(v, str):                       # not simulated, or simulated without a value: that is a fault
+                        self.text(at + (c + 0.5) * cw, top + 5 + (2 + r) * lh, v or "-", size, BAD if v else GREY, bool(v), align="c")
                         continue
                     t = g.get("f", "{:g}").format(v)
                     if width(t, size, bold) > cw - 4:
@@ -535,7 +550,7 @@ def worst_places(groups):
     spots = {}
     for i, g in enumerate(groups):
         for r, row in enumerate(g["v"]):
-            spots.setdefault(g.get("q", i), []).extend((room(g, v), i, r, c) for c, v in enumerate(row) if v is not None)
+            spots.setdefault(g.get("q", i), []).extend((room(g, v), i, r, c) for c, v in enumerate(row) if isinstance(v, (int, float)))
     return {min(s)[1:] for q, s in spots.items() if q is not None and s}
 
 

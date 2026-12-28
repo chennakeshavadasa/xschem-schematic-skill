@@ -1,4 +1,6 @@
 """IHP SG13G2, 130 nm BiCMOS, the open kit of IHP (IHP-Open-PDK)."""
+import os
+
 from . import IDEAL, NAME, VALUE, Kind, Kit, beside
 
 _MOS, _BODY = beside("@w / @l", "ng @ng  m @m")
@@ -33,8 +35,12 @@ class SG13G2(Kit):
     def spiceinit(self):
         return super().spiceinit() + "".join(f"osdi '$PDK_ROOT/$PDK/libs.tech/ngspice/osdi/{m}.osdi'\n" for m in ("psp103", "psp103_nqs", "r3_cmc", "mosvar", "cap_cmomi", "cap_cmomf"))
 
+    def missing(self, root):
+        f = "libs.tech/ngspice/osdi/psp103.osdi"
+        return [] if os.path.exists(os.path.join(root, f)) else [f"{f} (the compiled transistor model: the kit's README says how to compile it with openvaf)"]
+
     def op(self, path, model):
-        return {k: f"@n.{path}.n{model}[{v}]" for k, v in dict(id="ids", gm="gm", gds="gds", vth="vth", vdsat="vdss").items()}
+        return {k: f"@n.{path}.n{model}[{v}]" for k, v in dict(id="ids", gm="gm", gds="gds", vth="vth", vdsat="vdss", vgs="vgs", vds="vds").items()}
 
 
 KIT = SG13G2()

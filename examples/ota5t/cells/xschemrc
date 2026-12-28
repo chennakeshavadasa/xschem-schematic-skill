@@ -1,0 +1,2 @@
+# xschem started in this folder reads the settings of the project, so that every symbol is found from here too.
+source [file dirname [file dirname [file normalize [info script]]]]/xschemrc

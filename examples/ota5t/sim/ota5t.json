@@ -1,0 +1,14 @@
+{
+  "bench": "tb_ota5t",
+  "conditions": {"corner": ["tt", "ss", "ff", "sf", "fs"], "vdd": [1.08, 1.2, 1.32], "temp": [-40, 27, 125]},
+  "measures": {
+    "gain_db": {"what": "Voltage gain", "unit": "dB", "min": 26},
+    "gbw": {"what": "Unity-gain frequency", "unit": "MHz", "scale": 1e-6, "min": 15},
+    "pm": {"what": "Phase margin", "unit": "deg", "min": 60},
+    "idd": {"what": "Supply current with ib", "unit": "uA", "scale": 1e6, "max": 35},
+    "sat": {"what": "Smallest VDS - VDSsat", "unit": "mV", "from": "saturation", "scale": 1000, "min": 0}
+  },
+  "devices": "x1",
+  "waves": {"vectors": ["gain", "phase"], "worst": ["gbw"]},
+  "mismatch": {"runs": 100, "measures": {"vos": {"what": "Offset, |mean| + 3 sigma", "unit": "mV", "scale": 1000, "max": 10}}}
+}

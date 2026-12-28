@@ -147,7 +147,8 @@ def flat(x):
 
 def leads(edge, pins, size=0.2, gap=5):
     """Leads and names of the pins of a box, with the signs that their names ask for. edge: (x1, y1, x2, y2). pins: (name, x, y, direction, ...): a pin lies outside the box, straight beside one of its edges. More
-    words after the direction: 'ring', 'clock', 'plus' or 'minus' for a sign that the name does not ask for, 'plain' for none; 'line': the picture goes on straight from the lead, and the name stands beside that line."""
+    words after the direction: 'ring', 'clock', 'plus' or 'minus' for a sign that the name does not ask for, 'plain' for none; 'line': the picture goes on straight from the lead, and the name stands beside that line;
+    'beside': the name stands outside the box beside the lead."""
     x1, y1, x2, y2 = edge
     role = roles({p[0]: p[3] for p in pins})
     o = []
@@ -168,6 +169,9 @@ def leads(edge, pins, size=0.2, gap=5):
             o += (plus if "plus" in sign else minus)(ex - 10 * ux, ey - 10 * uy)
             g += 15
         h, beside = EM / 2 * size, "line" in more
+        if "beside" in more:                                          # the name stands beside the lead itself, outside the box: for a picture with an outline of its own
+            o.append(label(n, x + 4, (y + ey) / 2, size) if side in "tb" else label(n, (x + ex) / 2, y - h - 2.5, size, align="c"))
+            continue
         up = h + 2.5 if beside else 0
         o.append({"l": label(n, ex + g, y - up, size), "r": label(n, ex - g, y - up, size, align="r"), "t": label(n, x + 4 * beside, ey + g + h, size, align="l" if beside else "c"),
                   "b": label(n, x + 4 * beside, ey - g - h, size, align="l" if beside else "c")}[side])

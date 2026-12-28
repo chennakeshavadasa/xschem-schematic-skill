@@ -24,12 +24,13 @@ DEFAULT = {
 
 
 class Project:
-    """Folders of a project (all below its own one): the cells and benches as its programs name them; netlists, reference, results, pictures, sim, simulations."""
-    def __init__(self, folder="."):
-        self.folder = os.path.abspath(folder)
-        p = os.path.join(self.folder, FILE)
+    """A project's folder. home: where its settings, programs and conditions lie; folder: where the sheets, netlists, results and pictures are written, which is the same one except when `current` draws into a copy."""
+    def __init__(self, folder=".", out=None):
+        self.home = os.path.abspath(folder)
+        self.folder = os.path.abspath(out) if out else self.home
+        p = os.path.join(self.home, FILE)
         if not os.path.exists(p):
-            raise Problem(f"{self.folder} has no {FILE}, so it is no project. Make one: xsch.py init {folder} --pdk ihp-sg13g2")
+            raise Problem(f"{self.home} has no {FILE}, so it is no project. Make one: xsch.py init {folder} --pdk ihp-sg13g2")
         try:
             with open(p) as f:
                 own = json.load(f)
@@ -49,7 +50,7 @@ class Project:
 
     @property
     def programs(self):
-        return os.path.normpath(self.path(self["programs"]))
+        return os.path.normpath(os.path.join(self.home, self["programs"]))
 
     @property
     def authors(self):

@@ -42,7 +42,7 @@ class SKY130(Kit):
         return super().spiceinit() + "set ngbehavior=hsa\nset ng_nomodcheck\n"
 
     def op(self, path, model):
-        return {k: f"@m.{path}.m{model}[{v}]" for k, v in dict(id="id", gm="gm", gds="gds", vth="vth", vdsat="vdsat").items()}
+        return {k: f"@m.{path}.m{model}[{v}]" for k, v in dict(id="id", gm="gm", gds="gds", vth="vth", vdsat="vdsat", vgs="vgs", vds="vds").items()}
 
 
 KIT = SKY130()

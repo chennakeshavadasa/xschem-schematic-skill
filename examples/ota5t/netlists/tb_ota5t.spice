@@ -1,0 +1,42 @@
+* tb_ota5t: written by xschem from tb/tb_ota5t.sch, not by hand
+V1 VDD 0 'vdd'
+x1 inp net2 out net1 VDD 0 ota5t
+V2 inp 0 dc 'vcm' ac 1
+I1 VDD net1 'ib'
+C2 out 0 'cl' m=1
+L1 net2 out 1G m=1
+C1 net2 0 1 m=1
+
+.lib cornerMOSlv.lib mos_tt
+
+.param vdd=1.2
+.param vcm='vdd/2' ib=10u cl=1p
+.temp 27
+.control
+save all
+op
+let idd = -i(v1)
+let vos = v(out) - v(inp)
+print idd vos
+ac dec 50 10 1g
+let gain = vdb(out)
+let phase = 180/pi*cph(out)
+meas ac gain_db find gain at=10
+meas ac gbw when gain=0
+meas ac phu find phase when gain=0
+let pm = 180 + phu
+print pm
+write tb_ota5t.raw gain phase
+plot gain phase xlog
+.endc
+
+.subckt ota5t inp inn out ib VDD VSS
+XM3 x x VDD VDD sg13_lv_pmos w=2.2u l=1u ng=1 m=2 mm_ok=1
+XM4 out x VDD VDD sg13_lv_pmos w=2.2u l=1u ng=1 m=2 mm_ok=1
+XM1 x inp tail VSS sg13_lv_nmos w=2.8u l=1u ng=1 m=2 mm_ok=1
+XM2 out inn tail VSS sg13_lv_nmos w=2.8u l=1u ng=1 m=2 mm_ok=1
+XM5 tail ib VSS VSS sg13_lv_nmos w=3.6u l=2u ng=1 m=2 mm_ok=1
+XM6 ib ib VSS VSS sg13_lv_nmos w=3.6u l=2u ng=1 m=1 mm_ok=1
+.ends
+
+.end

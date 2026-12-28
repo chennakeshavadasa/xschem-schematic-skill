@@ -1,0 +1,36 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=x1"
+what="amplifier"}
+V {}
+S {}
+E {}
+L 4 -60 -20 -40 -20 {}
+L 4 -35 -20 -25 -20 {}
+L 4 -30 -25 -30 -15 {}
+T {inp} -20 -25.2 0 0 0.2 0.2 {layer=3}
+L 4 -60 20 -40 20 {}
+L 4 -35 20 -25 20 {}
+T {inn} -20 14.8 0 0 0.2 0.2 {layer=3}
+L 4 60 0 40 0 {}
+T {out} 50 -12.9 0 0 0.2 0.2 {layer=3 hcenter=true}
+L 4 -20 -60 -20 -40 {}
+T {ib} -16 -55.2 0 0 0.2 0.2 {layer=3}
+L 4 0 -60 0 -40 {}
+T {VDD} 4 -55.2 0 0 0.2 0.2 {layer=3}
+L 4 0 60 0 40 {}
+T {VSS} 4 44.8 0 0 0.2 0.2 {layer=3}
+P 4 4 -40 -40 40 0 -40 40 -40 -40 {fill=false}
+L 4 -20 -40 -20 -30 {}
+L 4 0 -40 0 -20 {}
+L 4 0 40 0 20 {}
+T {@name} 30 -59.02 0 0 0.27 0.27 {layer=3 weight=bold}
+T {@symname} 30 -43.72 0 0 0.22 0.22 {layer=3}
+B 5 -62.5 -22.5 -57.5 -17.5 {name=inp dir=in}
+B 5 -62.5 17.5 -57.5 22.5 {name=inn dir=in}
+B 5 57.5 -2.5 62.5 2.5 {name=out dir=out}
+B 5 -22.5 -62.5 -17.5 -57.5 {name=ib dir=inout}
+B 5 -2.5 -62.5 2.5 -57.5 {name=VDD dir=inout}
+B 5 -2.5 57.5 2.5 62.5 {name=VSS dir=inout}
