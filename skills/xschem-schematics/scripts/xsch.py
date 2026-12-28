@@ -3,11 +3,12 @@
 import argparse
 import json
 import os
+import signal
 import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
-from xsch import Problem, Project, __version__  # noqa: E402
+from xsch import Problem, Project, __version__, tools  # noqa: E402
 
 
 def names(refs):
@@ -84,7 +85,9 @@ def draw(a):
 def picture(a):
     from xsch import build
     p = Project(a.project)
-    o = [build.picture(p, r, a.out if a.out else None, a.scale) for r, _ in build.sheets(p, a.names) if a.force or a.out or build.pictured(p, r) != build.stamp(p, r) or a.scale != 2]
+    if a.part and (not a.out or len(a.names) != 1):
+        raise Problem("--part needs the name of one sheet and the file to write (--out): pictures/ holds whole sheets only.")
+    o = [build.picture(p, r, a.out if a.out else None, a.scale, a.part) for r, _ in build.sheets(p, a.names) if a.force or a.out or build.pictured(p, r) != build.stamp(p, r) or a.scale != 2]
     return dict(ok=True, pictures=o), "\n".join([f"-> {f}" for f in o] or ["every picture is of today"])
 
 
@@ -203,7 +206,7 @@ def parser():
     add(rules, "every rule of the check and how to repair a fault")
     add(draw, "sheets, symbols and netlists from the drawing programs", A("names", nargs="*"), A("--pictures", action="store_true", help="also the pictures that are old"))
     add(check, "the drawing, the symbols, the devices and the circuit against the rules", A("names", nargs="*", help="names of sheets, or any .sch file"), A("-v", "--verbose", action="store_true", help="with the repair of every fault"))
-    add(picture, "PNG of a sheet, drawn by xschem's own window", A("names", nargs="*"), A("--out", help="file to write"), A("--scale", type=int, default=2, help="dots for one unit"), A("--force", action="store_true", help="also those that are of today"))
+    add(picture, "PNG of a sheet, drawn by xschem's own window", A("names", nargs="*"), A("--out", help="file to write"), A("--scale", type=int, default=2, help="dots for one unit"), A("--part", type=float, nargs=4, metavar=("X1", "Y1", "X2", "Y2"), help="only this part of the sheet, in its own units; with --out"), A("--force", action="store_true", help="also those that are of today"))
     add(netlist, "the netlist that xschem wrote", A("name"))
     add(compare, "are two netlists the same circuit?", A("drawn"), A("reference"), A("--cell", help="name of the block"))
     add(fingerprint, "the mark of a circuit, and whether its results still belong to it", A("name"))
@@ -216,6 +219,8 @@ def parser():
 
 def main():
     a = parser().parse_args()
+    for s in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(s, tools.end)
     try:
         d, text = a.run(a)
     except Problem as e:

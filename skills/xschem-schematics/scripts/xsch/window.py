@@ -1,5 +1,6 @@
 """xschem with its window: on the screen of the machine, or on a screen that only exists in memory (Xvfb). Pictures are drawn by the window itself; a photograph shows the whole screen."""
 import os
+import select
 import shutil
 import struct
 import subprocess
@@ -23,7 +24,7 @@ class Screen:
                                   stderr=subprocess.DEVNULL, start_new_session=True)
         os.close(w)
         with os.fdopen(r) as f:
-            n = f.readline().strip()
+            n = f.readline().strip() if select.select([f], [], [], 60)[0] else ""       # Xvfb writes the number of its screen when it is ready
         if not n:
             self.__exit__()
             raise Problem("Xvfb did not start. " + tools.HOW["Xvfb"])

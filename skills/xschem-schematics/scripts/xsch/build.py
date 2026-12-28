@@ -172,13 +172,18 @@ def paint(im, colours):
     return o
 
 
-def picture(project, ref, out=None, scale=2):
-    """pictures/<name>.png: what xschem's window shows, drawn by the window itself (its own function to print a picture), two dots for a unit. The stamp of the sheet stands inside the file. Works for any .sch file."""
+def picture(project, ref, out=None, scale=2, part=None):
+    """pictures/<name>.png: what xschem's window shows, drawn by the window itself (its own function to print a picture), two dots for a unit. The stamp of the sheet stands inside the file. Works for any .sch file. part:
+    only this rectangle of the sheet (x1, y1, x2, y2)."""
     from PIL import Image, PngImagePlugin
     file = ref if ref.endswith(".sch") else ref + ".sch"
     d = Drawing(project, project.path(file))
     x1, y1, x2, y2 = d.box()
     x1, y1, x2, y2 = int(min(x1 - 20, 0 if x1 > 0 else x1 - 20)), int(min(y1 - 20, 0 if y1 > 0 else y1 - 20)), int(x2) + 20, int(y2) + 20
+    if part:
+        x1, x2, y1, y2 = *sorted(map(round, part[::2])), *sorted(map(round, part[1::2]))
+        if x1 == x2 or y1 == y2:
+            raise Problem(f"The part {part} has no area: give x1 y1 x2 y2.")
     w, h = x2 - x1, y2 - y1
     out = out or project.path("pictures", os.path.basename(file)[:-4] + ".png")
     with tempfile.TemporaryDirectory(prefix="xsch_") as tmp:

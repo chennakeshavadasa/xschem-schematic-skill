@@ -30,7 +30,7 @@ cd mychip                              # every other command works in the projec
 | `netlist NAME` | the netlist that xschem wrote |
 | `check [name or file.sch]` | every rule below; one line for each fault, `-v` with how to repair it; exit code 1 when there is one |
 | `rules` | all rules of the check, what each finds and how to repair it |
-| `picture [name]` | the sheet as xschem's own window draws it, in its own dark colours (PNG) |
+| `picture [name]` | the sheet as xschem's own window draws it, in its own dark colours (PNG); `--part X1 Y1 X2 Y2 --out FILE` a detail |
 | `simulate CELL` | the bench at every corner, temperature and supply; saves one row for each condition; draws the sheet again with the numbers |
 | `table CELL` | the recorded values as a markdown table |
 | `window BENCH` | opens the sheet in the real window, presses Netlist and Simulate, waits for the result file, takes a photograph |

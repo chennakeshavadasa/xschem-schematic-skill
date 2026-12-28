@@ -4,6 +4,7 @@ import re
 import shutil
 import signal
 import subprocess
+import threading
 
 
 class Problem(Exception):
@@ -31,15 +32,34 @@ def need(name):
     return p
 
 
+_now, _over = set(), threading.Event()                              # the programs that run now; whether everything has to end
+
+
 def run(cmd, timeout, cwd=None, env=None):
     """A program with a time limit: (exit code, its output as text). Its children end with it when the time is over."""
+    if _over.is_set():
+        raise Problem("stopped")
     p = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", start_new_session=True)
+    _now.add(p)
     try:
         out, _ = p.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
         stop(p)
         raise Problem(f"{os.path.basename(cmd[0])} did not finish within {timeout:g} s: {' '.join(map(str, cmd))[:200]}") from None
+    finally:
+        _now.discard(p)
     return p.returncode, out
+
+
+def end(number, _):
+    """Ctrl-C, or the end asked for by another program: whatever runs now is ended too, and nothing new begins."""
+    _over.set()
+    for p in list(_now):
+        try:
+            os.killpg(p.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    raise SystemExit(128 + number)
 
 
 def stop(p):

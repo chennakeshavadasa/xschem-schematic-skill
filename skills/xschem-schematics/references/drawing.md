@@ -36,7 +36,8 @@ Draw in this order: `notes` and `title` go below whatever is there. When a part 
 
 ## Look at the picture
 
-`xsch.py picture <name>` draws `pictures/<name>.png` the way the window shows it. Look at it before the check and after every change, in full size and in parts. The check does not see:
+`xsch.py picture <name>` draws `pictures/<name>.png` the way the window shows it. Look at it before the check and after every change, in full size and in
+parts (`--part 100 60 700 580 --out detail.png`, in the units of the sheet). The check does not see:
 
 - whether the circuit is recognised at a glance, or a wire has to be followed twice;
 - symmetry of a pair, a mirror that is torn apart, columns that are a little beside each other;
