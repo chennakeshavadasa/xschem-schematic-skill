@@ -54,7 +54,7 @@ RULES = {
     "no-sheet": ("a cell has a symbol but no sheet, so nothing of it reaches the netlist", "draw its sheet beside the symbol, or mark a symbol that lives from the code of a bench with bench=True"),
     # ---- numbers
     "size-shown": ("a transistor does not show its W, L, fingers and units", "draw it with s.dev(): it writes them beside the symbol"),
-    "gmid-shown": ("a transistor with a recorded gm/ID does not show it", "s.gmid(m1, m2, ...)"),
+    "gmid-shown": ("a transistor that conducts in saturation and has a recorded gm/ID does not show it", "s.gmid(m1, m2, ...)"),
     "typed-number": ("a current or a gm/ID on the sheet is not a recorded one", "take it from the results: s.current(node, s.op(m1, 'id')), s.gmid(m1)"),
     "current-place": ("the current of a branch does not stand at a node of a supply or a ground", "write it where the branch meets its supply or its ground, never in the middle of the branch"),
     "current-arrow": ("a current is written with an arrow", "write only the value: the node says which branch it is"),
@@ -482,7 +482,7 @@ def recorded(s):
 
 def numbers(s):
     dev = (s.record or {}).get("dev") or {}
-    has = None
+    has, analog = None, any(re.match(r"gm/ID\s*\d", x.t) for x in s.d.texts)
     fits = lambda v, all_: any(abs(v - r) <= 0.006 * max(r, 1e-30) for r in all_)  # noqa: E731
     for i in s.mos:
         t = " ".join(x.t for x in i.texts)
@@ -492,9 +492,10 @@ def numbers(s):
         gone = [names[k] for k in ("w", "l") if a[k] not in words] + [names[k] for k in ("ng", "m") if (a[k] or "1") != "1" and a[k] not in words]
         if gone:
             yield "size-shown", f"{i.name}: {', '.join(gone)}"
-        v = (dev.get("x" + i.name.lower()) or dev.get(i.name.lower()) or {}).get("gmid")
+        q = dev.get("x" + i.name.lower()) or dev.get(i.name.lower()) or {}
+        v = q.get("gmid")
         near = [x for x in s.d.texts if re.match(r"gm/ID", x.t) and x.box[0] < i.box[2] + 60 and x.box[2] > i.box[0] - 60 and i.box[1] - 10 < x.box[1] < i.box[3] + 60 and (x.box[0] >= i.x) != bool(i.flip)]
-        if v and not near:
+        if v and not near and q.get("vds", 1) >= q.get("vdsat", 0) and (analog or q["id"] >= 1e-7):      # a switch, or a gate at rest, was not sized by gm/ID
             yield "gmid-shown", f"{i.name}: recorded {sig(v)}"
         for x in near[:1]:
             m = re.search(r"([\d.]+)", x.t[5:])
