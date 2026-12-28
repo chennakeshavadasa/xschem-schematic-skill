@@ -51,6 +51,9 @@ def cell():
     s.current((m5.S[0], bot), s.op(m5, "id"), "b")
     s.current((m6.S[0], bot), s.op(m6, "id"), "b")
     s.gmid(m1, m2, m3, m4, m5, m6)
+    s.match("input pair", "M1 M2")
+    s.match("load 1:1", "M3 M4")
+    s.match("mirror 1:2", "M6 M5")
     x, w = 780, 960
     e = s.results(x, 40, w)
     e = s.pvt(x, e + 16, w, "Every condition", ["gain_db", "gbw", "pm", "idd"])

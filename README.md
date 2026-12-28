@@ -10,7 +10,7 @@ agents, an MCP server, and a plain command line for people.
 ## What it does
 
 - **Draws** real `.sch` and `.sym` files from a short program (Python) or a description (JSON), with the symbols of the process kit. The files open in the window of xschem, and its buttons Netlist and Simulate work.
-- **Checks** a sheet against 47 rules, each with its repair: wires that end nowhere, open pins, texts over lines, missing symbols, single large devices, empty block symbols, numbers that nobody simulated, a circuit that is not its
+- **Checks** a sheet against 49 rules, each with its repair: wires that end nowhere, open pins, texts over lines, missing symbols, single large devices, empty block symbols, numbers that nobody simulated, a circuit that is not its
   reference netlist, and more. `xsch.py rules` prints them all.
 - **Simulates** the bench of a cell at every corner, temperature and supply, and with random mismatch, and writes the values into a table on the sheet, the worst one marked against its limit.
 - **Keeps results honest**: every record carries a fingerprint of its circuit. Another drawing keeps the results; another size, connection, source or setting takes them off the sheet until the circuit has run again.

@@ -23,6 +23,13 @@ def sig(v, n=3):
     return f"{v:.{max(0, n - 1 - math.floor(math.log10(abs(v) * (1 + 5 * 10 ** -(n + 1)))))}f}"
 
 
+def few(v, n=2):
+    """A width or a length with at most n significant digits: 4.00759 is 4, 1.385 is 1.4, 119 is 119 (whole numbers stay). For sizes that come out of a calculation: no process makes 4.00759 um."""
+    v = float(v)
+    r = float(f"{v:.{n}g}")
+    return int(v) if v == int(v) else int(r) if r == int(r) else r
+
+
 def eng(v, unit="", n=3):
     """A value with the prefix that keeps it between 1 and 1000: 9.62 uA, 58.1 nA, 2.70 mA."""
     if v is None or not math.isfinite(v):

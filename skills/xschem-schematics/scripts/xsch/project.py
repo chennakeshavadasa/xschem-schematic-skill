@@ -20,6 +20,7 @@ DEFAULT = {
     "length_um": None,                                            # largest length of a transistor; null: the kit's own
     "cap_um": 10,                                                 # largest side of one capacitor; a larger one is made of many equal small units times m
     "res_um": 20,                                                 # largest length of one resistor; a longer one is made of equal ones in series
+    "digits": 2,                                                  # significant digits that a width or a length may have
     "models": [],                                                 # patterns of device models that may be used; empty: all of the kit
     "empty": 0.07,                                                # largest empty rectangle, share of the sheet
     "devices": 25,                                                # more devices than this on one sheet: make blocks

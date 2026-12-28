@@ -140,7 +140,7 @@ They are only there while the results belong to the circuit ([results.md](result
 | `s.boxes(items, x=20, y=None, w=None, gap=14, size=0.27)` | boxes of your own: `(title, text, layer)` |
 | `s.table(x, y, widths, rows, size=0.27, head=SPEC)` | a table of texts; a cell may be `(text, layer)` or `(text, layer, bold)` |
 | `s.text(x, y, t, size=0.3, layer=TEXT, bold=False, align="l", italic=False, tag="")` | a text; returns the y of the line below it |
-| `s.matched(x1, y1, x2, y2, t, below=True)` | a dashed frame round devices that must match |
+| `s.match(text, *frames)` | devices that must match, for example `s.match("input pair", "M1 M2")`: a dashed frame round them with a letter and a colour of its own for each group. A frame is the names of its devices, also `"XR*"`; a group in several places has several frames. The frames are drawn last, and the text finds its own place |
 | `s.mark(x, y, t, dx=0, dy=-14, align="l")` | a note for the layout with a small arrow to (x, y) |
 | `s.line(x1, y1, x2, y2, layer=DEV, dash=0)`, `s.rect(x1, y1, x2, y2, layer=DEV, fill=False, dash=0, tag="")`, `s.poly(pts, layer=DEV, fill=False, dash=0)` | plain drawing |
 | `s.low()`, `s.right()`, `s.reach(x, w=0)` | the lower edge and the right edge of what is drawn so far; the width from x to the right edge of the tables and boxes |
@@ -221,6 +221,7 @@ program works out. Nothing in the file is run as a program, but the code of a be
 | `programs`, `benches` | `"programs"`, `"tb"` | the folders of the drawing programs and of the benches |
 | `supplies`, `grounds`, `bias` | names like `vdd*`, `vss*`, `vb*` | patterns of the names of nets; these nets may be joined by their name |
 | `finger_um`, `length_um` | `null`: the kit's own | widest finger and longest channel of a transistor |
+| `digits` | `2` | significant digits that a width or a length may have: 4.00759 um is refused, 4 um is not |
 | `fingers` | `2` | fingers in one unit |
 | `cap_um` | `10` | longest side of one capacitor |
 | `res_um` | `20` | longest single resistor |

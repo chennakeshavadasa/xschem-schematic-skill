@@ -20,7 +20,7 @@ from . import strokes
 from .sheet import Sheet
 from .tools import Problem
 
-CALLS = {"put", "dev", "gate", "source", "wire", "port", "rail", "net", "to", "open", "ground", "supply", "code", "text", "line", "rect", "poly", "current", "beside", "gmid", "matched", "mark", "boxes", "notes", "title", "table",
+CALLS = {"put", "dev", "gate", "source", "wire", "port", "rail", "net", "to", "open", "ground", "supply", "code", "text", "line", "rect", "poly", "current", "beside", "gmid", "match", "mark", "boxes", "notes", "title", "table",
          "results", "pvt"}
 STROKES = {"line", "path", "shape", "rect", "ring", "dot", "label", "plus", "minus", "wave", "bar", "mos", "inverter", "buffer", "nand", "amplifier", "clock", "flipflop"}
 LINES = {"does", "spec", "files", "run", "what"}                      # named values that are one text; also the ones in order of notes and text

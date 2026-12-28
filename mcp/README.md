@@ -52,7 +52,7 @@ env = { PDK_ROOT = "/path/to/kits" }
 tool_timeout_sec = 3600
 ```
 
-Tried: the command for Claude Code (it reports the server as connected), the official Python package of the protocol (`mcp` 2.4.1), and the server's own tests (`tests/test_mcp.py`). The settings of the other clients follow their documentation
+Tried: the command for Claude Code (it reports the server as connected), the official Python package of the protocol (`mcp` 2.4.1), and the server's own tests (`tests/test_mcp.py`). The settings of the other clients above are written from memory and were not tried: compare them with the documentation of your client if it does not find the server.
 and were not tried. The server speaks the versions 2024-11-05 to 2025-11-25 of the protocol; a client of the version 2026-07-28 falls back to them, as that package does.
 
 Then ask: "Use the xschem tools: make a project in ~/chip and draw an inverter with its bench."

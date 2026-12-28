@@ -82,6 +82,8 @@ parts (`--part 100 60 700 580 --out detail.png`, in the units of the sheet). The
 | `ideal-in-cell` | an ideal element (source, resistor, capacitor, ...) stands inside a cell | use a device of the kit, or move the element to the bench |
 | `large-device` | a single large device: a finger of a transistor over 10 um or more than 2 fingers in a unit, a capacitor over 10 um a side, a resistor over 20 um long | draw equal units: a transistor or a capacitor many times (m=...), resistors in series; the limits are settings of xsch.json (finger_um, fingers, length_um, cap_um, res_um) |
 | `too-small` | a transistor is smaller than the kit allows | make its finger wider or its length larger (smallest sizes: the adapter of the kit) |
+| `size-digits` | a width or a length has more significant digits than a process can hold | round it: xsch.few(4.00759) is 4; the number of digits is a setting of xsch.json (digits) |
+| `match-frame` | devices that must match do not stand in a dashed frame with a letter and a colour, or the layout notes name others | s.match('input pair', 'M1 M2'); the matching line of the layout notes names the same devices, or says none |
 | `size-grid` | a size is not on the kit's grid, so it cannot be laid out | round the width of a finger and the length to the grid |
 | `series-transistors` | two transistors in series on one gate line imitate a longer one | use one length that the kit has; if the row is wanted, list the reason in ACCEPT |
 | `name-twice` | two devices have the same name | give every device its own name |

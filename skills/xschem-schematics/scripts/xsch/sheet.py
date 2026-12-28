@@ -8,10 +8,12 @@ transistor is 60 high. x runs to the right, y runs down.
     s.wire(m1.D, (m1.D[0], 200))
 
 Nothing that was simulated is typed: the sheet reads it from the recorded results (s.record), and they are only there while they belong to the circuit as it is drawn now."""
+import fnmatch
 import math
+import re
 
 from . import texts
-from .layers import BAD, CUR, DEV, DOES, GOOD, GREY, GRID, LAY, OP, REV, S1, S2, S3, S4, SIZE, SPEC, TEXT, WIRE
+from .layers import BAD, CUR, DEV, DOES, GOOD, GREY, GRID, LAY, MATCH, OP, REV, S1, S2, S3, S4, SIZE, SPEC, TEXT, WIRE
 from .project import current
 from .symfile import turn
 from .texts import EM, LINE, attrs, esc, width, wrap
@@ -68,6 +70,8 @@ class Sheet:
         self.bench = self.p.is_bench(self.ref)
         self.out, self.inst, self.n, self.regions = [], [], {}, []
         self.bad = []                                                 # what found no room: the command draw shows it
+        self.wrong = []                                               # (rule, text) of what does not fit together: the check shows it
+        self.groups, self.matching = [], None                         # devices that must match, and what the layout notes say about them
         self._rec = False
 
     @property
@@ -239,10 +243,11 @@ class Sheet:
             if v:
                 self.beside(i, f"gm/ID {sig(v)}")
 
-    def matched(self, x1, y1, x2, y2, t, below=True):
-        """A dashed frame round devices that must match."""
-        self.rect(x1, y1, x2, y2, LAY, dash=6)
-        self.text((x1 + x2) / 2, y2 + 4 if below else y1 - 17, t, 0.22, LAY, align="c", italic=True)
+    def match(self, text, *frames):
+        """A group of devices that must match: a dashed frame round them with a letter and a colour of its own (A, B, C ... at most six groups on a sheet). A frame is the names of its devices, 'M1 M2' or 'XR*'; a group whose
+        devices stand apart has several frames, all with its letter. The frames are drawn last, when all else has its place, and the text (short: 'input pair') goes where there is room. The matching line of the layout notes
+        has to name the same devices."""
+        self.groups.append((text, frames))
 
     def mark(self, x, y, t, dx=0, dy=-14, align="l"):
         """A mark for the layout at a wire: a small arrow to (x, y) and the text at its other end."""
@@ -260,12 +265,12 @@ class Sheet:
     def low(self):
         """The lower edge of everything drawn so far."""
         from .geometry import Drawing
-        return Drawing(self.p, text=self.write()).box()[3]
+        return Drawing(self.p, text=self._file()).box()[3]
 
     def right(self):
         """The right edge of everything drawn so far."""
         from .geometry import Drawing
-        return Drawing(self.p, text=self.write()).box()[2]
+        return Drawing(self.p, text=self._file()).box()[2]
 
     def _lines(self, body, w, size):
         """(line, bold) of a box's text; a line that ends with a colon and is no item is a heading."""
@@ -316,6 +321,9 @@ class Sheet:
                 v = [v] if isinstance(v, str) else v
                 o += [f"{h}:"] + [f"- {t}" for t in v] if what == "review" else [f"{h}: {'; '.join(v)}"]
             return "\n".join(o)
+        if not self.bench:
+            v = (layout or {}).get("matching") or "none"
+            self.matching = v if isinstance(v, str) else "; ".join(v)
         items = [("What it does", does, DOES), (spec_title, spec, SPEC), ("Review notes", item(review, REVIEW, "review"), REV)]
         if not self.bench:
             items.append(("Layout notes", item(layout or {}, LAYOUT, "layout"), LAY))
@@ -331,7 +339,7 @@ class Sheet:
         bench = self.ref if self.bench else f"{self.p['benches']}/{r['bench'] if r else 'tb_' + self.name}"
         files = files or f"{self.ref}.sch, drawn by {prog}; netlist netlists/{self.name}.spice; results results/{cell}.json"
         run = run or f"start xschem in the project's folder, open {bench}.sch, press Netlist and Simulate: the nominal condition. All conditions: xsch.py simulate {cell}"
-        key = [(WIRE, "wires and the names of nets"), (SIZE, "W / L in um, fingers, equal units m"), (CUR, "current of a branch, at its supply or ground"), (OP, "gm/ID, voltages, resistances"), (LAY, "for the layout: must match, must be short")]
+        key = [(WIRE, "wires and the names of nets"), (SIZE, "W / L in um, fingers, equal units m"), (CUR, "current of a branch, at its supply or ground"), (OP, "gm/ID, voltages, resistances"), (LAY, "for the layout: must be short, must be wide"), (0, "dashed frames A, B, C ...: devices that must match")]
         c = 140 + max(width(t, 0.24) for _, t in key)
         y = self.low() + 16 if y is None else y
         w = w or self.reach(x, 900)
@@ -339,7 +347,7 @@ class Sheet:
         cond = wrap(f"Drawn {date}. {condition}", 0.22, a - 28)
         b = w - a - c - 32
         ls = wrap(what, 0.27, a - 28)
-        h = 105 + 17 * len(ls) + 14 * len(cond)
+        h = max(105 + 17 * len(ls) + 14 * len(cond), 18 + 19 * len(key))
         self.rect(x, y, x + a, y + h, DEV)
         self.text(x + 14, y + 10, self.name, 0.62, DEV, True, tag="title")
         self.text(x + 14, y + 49, "\n".join(ls), 0.27, TEXT)
@@ -359,7 +367,7 @@ class Sheet:
         self.rect(c0, y, x + w, y + h, GREY)
         self.text(c0 + 14, y + 9, "Colours", 0.27, GREY, True)
         for i, (layer, t) in enumerate(key):
-            self.rect(c0 + 104, y + 13 + i * 19, c0 + 118, y + 23 + i * 19, layer, True)
+            self.rect(c0 + 104, y + 13 + i * 19, c0 + 118, y + 23 + i * 19, layer or MATCH[0], bool(layer), 0 if layer else 3)
             self.text(c0 + 126, y + 10 + i * 19, t, 0.24, TEXT)
         self.regions.append(("foot", self.name, x + a + 16, y, x + w, y + h))
         return y + h
@@ -542,7 +550,87 @@ class Sheet:
 
     # ---- file ---------------------------------------------------------------------------------------------------------------------------------
     def write(self):
+        """The text of the finished sheet: the frames round matched devices come in here, last of all."""
+        if self.matching is not None or self.groups:
+            groups, note, self.groups, self.matching = self.groups, self.matching or "none", [], None
+            self._frames(groups, note)
+        return self._file()
+
+    def _file(self):
         return texts.HEAD + "G {}\nK {}\nV {}\nS {}\nE {}\n" + "\n".join(self.out) + "\n"
+
+    # ---- devices that must match ------------------------------------------------------------------------------------------------------------------
+    def _frames(self, groups, note):
+        from . import geometry as G
+        fault = lambda t: self.wrong.append(("match-frame", t))  # noqa: E731
+        d = G.Drawing(self.p, text=self._file())
+        part = {i.name: i for i in d.inst if i.lines and not i.ref.startswith(DEVS + "lab_") and i.ref not in (*PORT.values(), GROUND, SUPPLY, OPEN, CODE)}
+        solid = [ln for i in d.inst for ln in i.lines]
+        held = set()
+        if len(groups) > len(MATCH):
+            fault(f"{len(groups)} groups, at most {len(MATCH)}: make blocks with their own sheets")
+        for key, col, (text, frames) in zip("ABCDEF", MATCH, groups):
+            todo = f"{key}: {text}"
+            for f in frames:
+                lost = [p for p in f.split() if not fnmatch.filter(part, p)]
+                own = [i for n, i in part.items() if any(fnmatch.fnmatchcase(n, p) for p in f.split())]
+                if lost or not own:
+                    fault(f"group {key}: there is no device {' '.join(lost) or '(no name given)'}")
+                    continue
+                held |= {i.name for i in own}
+                box, cost = min((self._around(G, d, own, part, m) for m in (8, 12, 16, 20, 5)), key=lambda x: x[1])
+                if cost >= 100:
+                    fault(f"group {key}: no clean frame round {f}: another device or a text stands in its way")
+                self.rect(*box, col, dash=6)
+                x1, y1, x2, y2 = box
+                d.lines += [(x1, y1, x2, y1), (x2, y1, x2, y2), (x2, y2, x1, y2), (x1, y2, x1, y1)]
+                for t in dict.fromkeys((todo, "\n".join(wrap(todo, 0.24, max(x2 - x1, 80), True)), key)):
+                    w, h = width(t, 0.24, True), EM * 0.24 * (1 + LINE * t.count("\n"))
+                    xs = [x1 + 8 * k for k in range(int(max(0, x2 - x1 - w) // 8) + 1)] + [x2 - w, x1 + 5] + [x1 + 8 * k for k in range(int((x2 - x1) // 8))]
+                    ys = [y1 + 8 * k for k in range(int(max(0, y2 - y1 - h) // 8) + 1)]
+                    spots = [(x, y) for y in (y1 - h - 1, y2 + 1, y1 + 1, y2 - h - 1) for x in xs] + [(x, y) for x in ((x2 + 4,) if "\n" in t else (x2 + 4, x1 - w - 4)) for y in ys]
+                    at = next((q for q in spots if self._free(G, d, solid, G.Text(t, *q, 0.24, "weight=bold"))), None)
+                    if at:
+                        self.text(*at, t, 0.24, col, True)
+                        d.all_texts.append(G.Text(t, *at, 0.24, "weight=bold"))
+                        todo = todo if t == key else key
+                        break
+                else:
+                    fault(f"group {key}: no room for its letter at {f}")
+            if todo != key:
+                fault(f"group {key}: no room for '{text}': make it shorter, or leave more room round the devices")
+        named = [n for n in dict.fromkeys(re.findall(r"\w+", note)) if n in part]
+        if note.lower().startswith("none"):
+            if groups:
+                fault("the layout notes say that nothing has to match, but there are frames")
+        elif not self.bench:
+            miss = [n for n in named if n not in held]
+            if miss:
+                fault(f"{', '.join(miss)}: named in the matching line of the layout notes, but in no frame")
+            if not named and not groups:
+                fault("the matching line of the layout notes names no device and there is no frame")
+
+    @staticmethod
+    def _around(G, d, own, part, m):
+        """A frame round some devices, m from them; a text or a sign at its edge is taken in. Returns the frame and what is wrong with it: 100 for every other device in it and every text or symbol on its edge."""
+        b = [f(v) for f, v in zip((min, min, max, max), zip(*[x for i in own for x in (i.box, *(t.box for t in i.texts))]))]
+        b = [b[0] - m, b[1] - m, b[2] + m, b[3] + m]
+        cut = lambda q: G.meet(q, b) and not (b[0] <= q[0] and b[1] <= q[1] and q[2] <= b[2] and q[3] <= b[3])  # noqa: E731
+        for _ in range(12):
+            on = [q for q in [t.box for t in d.all_texts] + [i.box for i in d.inst if i.name not in part] if cut(q) and max(b[0] - q[0], b[1] - q[1], q[2] - b[2], q[3] - b[3]) < 100]
+            if not on:
+                break
+            q = on[0]
+            b = [min(b[0], q[0] - 4), min(b[1], q[1] - 4), max(b[2], q[2] + 4), max(b[3], q[3] + 4)]
+        alien = sum(G.meet(i.box, b) for i in part.values() if i not in own) + sum(cut(t.box) for t in d.all_texts) + sum(cut(i.box) for i in d.inst if i.lines)
+        along = sum(abs(w[0] - x) < 4 and min(max(w[1], w[3]), b[3]) - max(min(w[1], w[3]), b[1]) > 8 for w in d.wires + d.lines if w[0] == w[2] for x in b[::2])
+        along += sum(abs(w[1] - y) < 4 and min(max(w[0], w[2]), b[2]) - max(min(w[0], w[2]), b[0]) > 8 for w in d.wires + d.lines if w[1] == w[3] for y in b[1::2])
+        return b, 100 * alien + 10 * along + 0.01 * m
+
+    def _free(self, G, d, solid, t):
+        """Nothing lies under this text, and it is in no table, plot or box."""
+        x1, y1, x2, y2 = t.box
+        return x1 > 5 and y1 > 5 and not any(G.meet(t.box, r[2:]) for r in self.regions) and not any(G.overlap(w, t.box) > 0 for w in d.wires + d.lines + solid) and not any(G.meet(t.box, q.box, 1) for q in d.all_texts)
 
 
 def worst_places(groups):

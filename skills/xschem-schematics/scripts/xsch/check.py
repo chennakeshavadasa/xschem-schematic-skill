@@ -13,7 +13,7 @@ from .sheet import LAYOUT, REVIEW
 from .strokes import roles
 from .texts import attributes, records as objects
 from .tools import Problem
-from .values import UNIT, sig
+from .values import UNIT, few, sig
 
 RULES = {
     # ---- wires
@@ -39,6 +39,8 @@ RULES = {
     "large-device": ("a single large device: a finger of a transistor over 10 um or more than 2 fingers in a unit, a capacitor over 10 um a side, a resistor over 20 um long",
                      "draw equal units: a transistor or a capacitor many times (m=...), resistors in series; the limits are settings of xsch.json (finger_um, fingers, length_um, cap_um, res_um)"),
     "too-small": ("a transistor is smaller than the kit allows", "make its finger wider or its length larger (smallest sizes: the adapter of the kit)"),
+    "size-digits": ("a width or a length has more significant digits than a process can hold", "round it: xsch.few(4.00759) is 4; the number of digits is a setting of xsch.json (digits)"),
+    "match-frame": ("devices that must match do not stand in a dashed frame with a letter and a colour, or the layout notes name others", "s.match('input pair', 'M1 M2'); the matching line of the layout notes names the same devices, or says none"),
     "size-grid": ("a size is not on the kit's grid, so it cannot be laid out", "round the width of a finger and the length to the grid"),
     "series-transistors": ("two transistors in series on one gate line imitate a longer one", "use one length that the kit has; if the row is wanted, list the reason in ACCEPT"),
     "name-twice": ("two devices have the same name", "give every device its own name"),
@@ -295,7 +297,10 @@ def large(s, i, m, um):
     """The size of one device against the limits of the project and of the kit."""
     p, kit, z = s.p, s.p.kit, size(s, i)
     w, l, ng, many = z.get("w"), z.get("l"), z.get("ng") or 1.0, z.get("m") or 1.0  # noqa: E741
-    e = 1 + 1e-6
+    e, n = 1 + 1e-6, p["digits"]
+    for what, v in (("width", w), ("length", l)):
+        if v and abs(v * 1e6 - few(v * 1e6, n)) > 1e-6 * v * 1e6:
+            yield "size-digits", f"{i.name}: {what} {v * 1e6:.6g} um, at most {n} digits: {few(v * 1e6, n):g} um"
     if kit.mos(m):
         if w and w / ng > p.finger * 1e-6 * e:
             yield "large-device", f"{i.name}: a finger is {um(w / ng)} wide, at most {p.finger:g} um; for example {split(w / ng, p.finger)} units of {um(w / ng / split(w / ng, p.finger))}"
@@ -622,8 +627,11 @@ def look(project, ref, program=None):
     for g in groups:
         yield from g(s)
     if program:
-        for b in program.sheets[ref]().bad:
+        drawn = program.sheets[ref]()
+        drawn.write()
+        for b in drawn.bad:
             yield "no-room", b
+        yield from drawn.wrong
     with open(project.path("xschemrc")) if os.path.exists(project.path("xschemrc")) else open(os.devnull) as f:
         for m in re.finditer(r"^\s*(?:set|lappend|array set)\s+(dark_colors|light_colors|cadlayers|dark_colorscheme)\b.*$", f.read(), re.M):
             yield "colours", f"xschemrc: {m[1]}"

@@ -104,7 +104,7 @@ def draw(project, P):
         if s.ref != ref:
             raise Problem(f"{P.file}: SHEETS names {ref}, but its function draws {s.ref}")
         put(project.path(ref + ".sch"), s.write())
-        bad += [f"{ref}: {b}" for b in s.bad]
+        bad += [f"{ref}: {b}" for b in s.bad + [t for _, t in s.wrong]]
     return bad
 
 

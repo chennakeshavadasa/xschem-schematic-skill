@@ -32,7 +32,7 @@ What the person who draws the layout cannot see in the schematic. One line for e
 
 | Key | Heading | What to say |
 |---|---|---|
-| `matching` | Matching | which devices must match and how: same unit, same direction, common centre or one row, dummies at the ends. `s.matched(x1, y1, x2, y2, "text")` draws a dashed frame round them |
+| `matching` | Matching | which devices must match and how: same unit, same direction, common centre or one row, dummies at the ends. `s.match("input pair", "M1 M2")` draws the dashed frame round them; every device named here stands in a frame. "none" if nothing has to match |
 | `placement` | Placement | what stands beside what; what must stay away from switching parts |
 | `wiring` | Wiring | nets that must be short, of equal length, wide enough for their current, or far from each other; `s.mark(x, y, "text")` points at them |
 | `counted` | Wire capacitance already counted | what the schematic holds for wires, and where: "20 fF at y, as C1 of the bench". "none" if nothing is counted |

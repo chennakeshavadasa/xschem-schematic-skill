@@ -644,21 +644,29 @@ T {Authors: xschem-schematic-skill, example} 34 1192.9 0 0 0.3 0.3 {layer=4 weig
 T {State: example} 34 1216.9 0 0 0.26 0.26 {layer=10 weight=bold}
 T {Drawn 28 Dec 2026. Numbers at the circuit: tt, 27 C, 1.2 V. No} 34 1236.9 0 0 0.22 0.22 {layer=14}
 T {layout yet: without its wires.} 34 1250.9 0 0 0.22 0.22 {layer=14}
-B 14 430.52 1121.9 1335.5 1271.9 {fill=false}
+B 14 430.52 1121.9 1287 1271.9 {fill=false}
 T {Files} 444.52 1130.9 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
 T {cells/ota5t.sch, drawn by programs/ota5t.py; netlist netlists/ota5t.spice; results results/ota5t.json} 562.52 1131.9 0 0 0.24 0.24 {layer=3}
 T {Run it yourself} 444.52 1153.1 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
-T {start xschem in the project's folder, open tb/tb_ota5t.sch, press Netlist and Simulate: the nominal condition. All conditions:} 562.52 1154.1 0 0 0.24 0.24 {layer=3}
-T {xsch.py simulate ota5t} 562.52 1169.4 0 0 0.24 0.24 {layer=3}
-B 14 1351.5 1121.9 1740 1271.9 {fill=false}
-T {Colours} 1365.5 1130.9 0 0 0.27 0.27 {layer=14 weight=bold}
-B 1 1455.5 1134.9 1469.5 1144.9 {fill=full}
-T {wires and the names of nets} 1477.5 1131.9 0 0 0.24 0.24 {layer=3}
-B 13 1455.5 1153.9 1469.5 1163.9 {fill=full}
-T {W / L in um, fingers, equal units m} 1477.5 1150.9 0 0 0.24 0.24 {layer=3}
-B 21 1455.5 1172.9 1469.5 1182.9 {fill=full}
-T {current of a branch, at its supply or ground} 1477.5 1169.9 0 0 0.24 0.24 {layer=3}
-B 15 1455.5 1191.9 1469.5 1201.9 {fill=full}
-T {gm/ID, voltages, resistances} 1477.5 1188.9 0 0 0.24 0.24 {layer=3}
-B 11 1455.5 1210.9 1469.5 1220.9 {fill=full}
-T {for the layout: must match, must be short} 1477.5 1207.9 0 0 0.24 0.24 {layer=3}
+T {start xschem in the project's folder, open tb/tb_ota5t.sch, press Netlist and Simulate: the nominal condition. All} 562.52 1154.1 0 0 0.24 0.24 {layer=3}
+T {conditions: xsch.py simulate ota5t} 562.52 1169.4 0 0 0.24 0.24 {layer=3}
+B 14 1303 1121.9 1740 1271.9 {fill=false}
+T {Colours} 1317 1130.9 0 0 0.27 0.27 {layer=14 weight=bold}
+B 1 1407 1134.9 1421 1144.9 {fill=full}
+T {wires and the names of nets} 1429 1131.9 0 0 0.24 0.24 {layer=3}
+B 13 1407 1153.9 1421 1163.9 {fill=full}
+T {W / L in um, fingers, equal units m} 1429 1150.9 0 0 0.24 0.24 {layer=3}
+B 21 1407 1172.9 1421 1182.9 {fill=full}
+T {current of a branch, at its supply or ground} 1429 1169.9 0 0 0.24 0.24 {layer=3}
+B 15 1407 1191.9 1421 1201.9 {fill=full}
+T {gm/ID, voltages, resistances} 1429 1188.9 0 0 0.24 0.24 {layer=3}
+B 11 1407 1210.9 1421 1220.9 {fill=full}
+T {for the layout: must be short, must be wide} 1429 1207.9 0 0 0.24 0.24 {layer=3}
+B 8 1407 1229.9 1421 1239.9 {fill=false dash=3}
+T {dashed frames A, B, C ...: devices that must match} 1429 1226.9 0 0 0.24 0.24 {layer=3}
+B 8 255 295 545 379.96 {fill=false dash=6}
+T {A: input pair} 303 281.52 0 0 0.24 0.24 {layer=8 weight=bold}
+B 18 226.99 145 573.01 222.96 {fill=false dash=6}
+T {B: load 1:1} 226.99 131.52 0 0 0.24 0.24 {layer=18 weight=bold}
+B 17 126.99 435 473.01 512.96 {fill=false dash=6}
+T {C: mirror 1:2} 286.99 421.52 0 0 0.24 0.24 {layer=17 weight=bold}

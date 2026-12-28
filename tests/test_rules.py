@@ -102,6 +102,10 @@ def _(e): e.add(CELL, RES % "21u")
 def _(e): e.change(CELL, "name=M5 w=7u l=2u", "name=M5 w=0.1u l=2u")
 @plant("size-grid")
 def _(e): e.change(CELL, "name=M5 w=7u l=2u", "name=M5 w=7.0013u l=2u")
+@plant("size-digits")
+def _(e): e.add(CELL, (NMOS % (600, 440, "M8")).replace("w=1u", "w=4.00759u"))
+@plant("match-frame")
+def _(e): e.change(PROGRAM, '    s.match("input pair", "M1 M2")\n', "")
 @plant("series-transistors")
 def _(e): e.add(CELL, NMOS % (600, 440, "M8"), NMOS % (600, 520, "M9"), "N 620 470 620 490 {}", "N 580 440 580 520 {}")
 @plant("name-twice")
@@ -212,6 +216,25 @@ class Rules(unittest.TestCase):
                     f(e)
                     found = {x.rule for x in check.check(e.project())[0]}
                     self.assertIn(rule, found)
+
+    @needs()
+    def test_frames(self):
+        """Every group of the example has its frame, letter and colour; a frame that fits is no fault, one round devices that do not exist is."""
+        with Copy() as e:
+            t = e.read(CELL)
+            self.assertEqual([len(re.findall(rf"^B {k} .*dash=6", t, re.M)) for k in (8, 18, 17)], [1, 1, 1])
+            self.assertEqual(sorted(re.findall(r"^T \{([ABC]): ", t, re.M)), ["A", "B", "C"])
+            e.change(PROGRAM, 's.match("input pair", "M1 M2")', 's.match("input pair", "M1 M2 M77")')
+            self.assertIn("M77", " ".join(x.text for x in check.check(e.project(), ["ota5t"])[0] if x.rule == "match-frame"))
+
+    @needs()
+    def test_digits(self):
+        """Two significant digits are the limit, and the limit is a setting."""
+        for w, n, bad in (("4.00759u", 2, True), ("4.08u", 2, True), ("4.1u", 2, False), ("0.35u", 2, False), ("4.08u", 3, False)):
+            with self.subTest(w), Copy() as e:
+                e.setting(digits=n)
+                e.add(CELL, (NMOS % (600, 440, "M8")).replace("w=1u", f"w={w}"))
+                self.assertEqual("size-digits" in {x.rule for x in check.check(e.project(), ["ota5t"])[0]}, bad)
 
     @needs()
     def test_limits_of_sizes(self):

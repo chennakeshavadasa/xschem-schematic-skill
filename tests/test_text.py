@@ -165,5 +165,14 @@ class Examples(unittest.TestCase):
                 self.assertEqual([x for x in check.symbol(p, ref) if x[0] != "no-sheet"], [], ref)
 
 
+class Digits(unittest.TestCase):
+    def test_few(self):
+        """Sizes for a drawing: two significant digits, whole numbers stay as they are."""
+        from xsch import few
+        for v, r in ((4.00759, 4), (1.385, 1.4), (0.13, 0.13), (0.5249, 0.52), (119, 119), (9.96, 10), (2.0, 2), ("1.11", 1.1)):
+            self.assertEqual(few(v), r)
+        self.assertEqual(f"{few(4.00759):g}", "4")
+        self.assertEqual(few(4.00759, 3), 4.01)
+
 if __name__ == "__main__":
     unittest.main()

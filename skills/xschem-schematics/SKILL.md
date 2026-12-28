@@ -62,6 +62,12 @@ that sets the current beside those that copy it (by eye).
 fingers, each at most as wide as the kit's largest finger (10 um); one capacitor is at most 10 um a side; one resistor is at most 20 um long. Whatever is larger is made of equal units: transistors and capacitors times `m`, resistors in
 series. The limits are settings of the project (`finger_um`, `fingers`, `length_um`, `cap_um`, `res_um` in `xsch.json`). Two transistors in series that imitate a longer one need a listed reason. No ideal element inside a cell.
 
+**At most two significant digits** for every width and length, in the drawing and in its texts: no process makes 4.00759 um. Round what a calculation gives (`few(4.00759)` is 4) before it is drawn, then simulate the rounded size
+(setting `digits`).
+
+**Devices that must match stand in a dashed frame**, one letter and one colour for each group (A, B, C ...), with two or three words: `s.match("input pair", "M1 M2")`. The matching line of the layout notes names the same devices, or says
+that nothing has to match. The same on every sheet.
+
 **Symbols of one's own cells** are a small picture of the circuit inside, never an empty box: small transistors with thick gate and channel and a filled arrow, or gates (which picture: by eye). An amplifier or comparator shows plus and minus at its inputs, a
 clock input its triangle, an input that acts when low its ring. Every pin has a straight lead that touches the picture, and its name. **No line with a step in it:** such connections look like snakes. More: [references/symbols.md](references/symbols.md).
 
