@@ -1,0 +1,48 @@
+"""Numbers: how SPICE writes them and how a sheet writes them."""
+import math
+import re
+
+UNIT = {"": 1.0, "t": 1e12, "g": 1e9, "meg": 1e6, "k": 1e3, "m": 1e-3, "u": 1e-6, "n": 1e-9, "p": 1e-12, "f": 1e-15, "a": 1e-18}
+NUMBER = re.compile(r"([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(meg|[tgkmunpfa])?[a-z]*", re.I)
+
+
+def value(x):
+    """The number that a SPICE text stands for (2.8u, 10k, 1meg), or the text itself where it is none."""
+    if isinstance(x, (int, float)):
+        return float(x)
+    m = NUMBER.fullmatch(str(x).strip())
+    return float(m[1]) * UNIT[(m[2] or "").lower()] if m else x
+
+
+def sig(v, n=3):
+    """A number with n digits that count, without a power of ten."""
+    if v is None or not math.isfinite(v):
+        return "-"
+    if v == 0:
+        return "0"
+    return f"{v:.{max(0, n - 1 - math.floor(math.log10(abs(v) * (1 + 5 * 10 ** -(n + 1)))))}f}"
+
+
+def eng(v, unit="", n=3):
+    """A value with the prefix that keeps it between 1 and 1000: 9.62 uA, 58.1 nA, 2.70 mA."""
+    if v is None or not math.isfinite(v):
+        return "-"
+    if v == 0:
+        return f"0 {unit}".strip()
+    for f, u in ((1e12, "T"), (1e9, "G"), (1e6, "M"), (1e3, "k"), (1.0, ""), (1e-3, "m"), (1e-6, "u"), (1e-9, "n"), (1e-12, "p"), (1e-15, "f")):
+        if abs(v) >= f * 0.9995:
+            return f"{sig(v / f, n)} {u}{unit}".strip()
+    return f"{v * 1e18:.3g} a{unit}"
+
+
+def short(v, n=6):
+    """Numbers with n digits that count, in lists and tables too: a file of results is read by people."""
+    if isinstance(v, dict):
+        return {str(k): short(x, n) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [short(x, n) for x in v]
+    if hasattr(v, "tolist"):
+        return short(v.tolist(), n)
+    if isinstance(v, float):
+        return float(f"{v:.{n}g}") if math.isfinite(v) else None
+    return v
