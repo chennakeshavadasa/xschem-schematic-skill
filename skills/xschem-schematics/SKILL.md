@@ -27,7 +27,9 @@ cd mychip                              # every other command works in the projec
 |---|---|
 | `kinds`, `symbols [word]`, `symbol REF` | devices that a program can ask for; the kit's symbol files; pins, parameters and box of one symbol |
 | `draw [name]` | runs the drawing programs: sheets, symbols, netlists written by xschem |
-| `check [name or file.sch]` | every rule below; one line for each fault, with how to repair it; exit code 1 when there is one |
+| `netlist NAME` | the netlist that xschem wrote |
+| `check [name or file.sch]` | every rule below; one line for each fault, `-v` with how to repair it; exit code 1 when there is one |
+| `rules` | all rules of the check, what each finds and how to repair it |
 | `picture [name]` | the sheet as xschem's own window draws it, in its own dark colours (PNG) |
 | `simulate CELL` | the bench at every corner, temperature and supply; saves one row for each condition; draws the sheet again with the numbers |
 | `table CELL` | the recorded values as a markdown table |
@@ -42,7 +44,7 @@ Add `--json` to any of them for a machine.
 
 1. **Say what the cell must do** in numbers with limits, before anything is drawn. Size it (gm/ID tables, hand calculation); the weakest corner decides, not the typical one.
 2. **Look up the symbols** (`kinds`, `symbol`): use their real pins and parameters, never remembered ones.
-3. **Write the program** `programs/<cell>.py`: the cell, its symbol, its bench. Copy the example in `examples/ota5t` of the repository and change it; the calls are in [references/kit.md](references/kit.md).
+3. **Write the program** `programs/<cell>.py`: the cell, its symbol, its bench. [references/kit.md](references/kit.md) has a whole one to copy and every call; the repository has more in `examples/`. A description in JSON does the same without a program.
 4. `draw`, then `picture`, and **look at the picture**. Then `check`. Repair both what the check says and what the eye sees.
 5. **Simulate**: `sim/<cell>.json` says which conditions and which limits. `simulate` puts the table on the sheet.
 6. `window` on the bench: the proof that a person can press the two buttons.
@@ -60,12 +62,12 @@ that sets the current beside those that copy it (by eye).
 fingers, each at most as wide as the kit's largest finger (10 um); one capacitor is at most 10 um a side; one resistor is at most 20 um long. Whatever is larger is made of equal units: transistors and capacitors times `m`, resistors in
 series. The limits are settings of the project (`finger_um`, `fingers`, `length_um`, `cap_um`, `res_um` in `xsch.json`). Two transistors in series that imitate a longer one need a listed reason. No ideal element inside a cell.
 
-**Symbols of one's own cells** are a small picture of the circuit inside, never an empty box: small transistors with thick gate and channel and a filled arrow, or gates. An amplifier or comparator shows plus and minus at its inputs, a
+**Symbols of one's own cells** are a small picture of the circuit inside, never an empty box: small transistors with thick gate and channel and a filled arrow, or gates (which picture: by eye). An amplifier or comparator shows plus and minus at its inputs, a
 clock input its triangle, an input that acts when low its ring. Every pin has a straight lead that touches the picture, and its name. **No line with a step in it:** such connections look like snakes. More: [references/symbols.md](references/symbols.md).
 
 **Numbers come from recorded results, never typed.** Beside every transistor its W / L, fingers and units; beside every one that was sized by gm/ID its gm/ID.
 
-**Currents stand at the node.** The current of a branch is written directly where the branch meets its supply or its ground, without an arrow; one value for a branch is enough (at the ground if it ends there, else at the supply); the
+**Currents stand at the node.** The current of a branch is written directly where the branch meets its supply or its ground, never in the middle of the branch and without an arrow; one value for a branch is enough (at the ground if it ends there, else at the supply); the
 cell's total stands at its supply pin.
 
 **Values over corners, temperatures and supplies stand in a table** with the exact numbers, the limit in the heading, the worst value bold: green inside the limit, red outside. Never as markers in a plot: a reviewer would have to search
@@ -74,7 +76,7 @@ for them on the axes. Plots are for waveforms, sweeps over a continuous axis and
 **Every sheet says what a reviewer needs** without asking anybody: what it does; specification and reasons; recorded results; review notes (look here first, assumed, changed, open); layout notes (matching, placement, wiring, counted
 capacitance, shielding, supplies and wells, size, each with "none" where there is nothing); files; how to run it; title with authors, state, date and condition. A bench shows its code in place of the layout notes. No large empty area.
 
-**Results belong to the circuit, not to the drawing.** Another place, name, order or symbol keeps them. Another size, connection, source or setting takes them off the sheet until the circuit has run again. Never copy an old number to a changed circuit.
+**Results belong to the circuit, not to the drawing.** Another place, name, order or symbol keeps them. Another size, connection, source, setting or measurement takes them off the sheet until the circuit has run again. Never copy an old number to a changed circuit.
 
 **A rule may be broken with a reason**, listed in the program (`ACCEPT`), never by leaving the check out. The check shows the reason, and it objects to an exception that is no longer needed.
 

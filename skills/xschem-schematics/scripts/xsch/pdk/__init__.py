@@ -142,7 +142,7 @@ class Kit:
         for g in groups:
             if g not in self.groups:
                 raise Problem(f"{self.title} has no model group {g}: {', '.join(self.groups)}")
-            o.append((self.mismatch.get(g) if mismatch else None or self.groups[g]).format(corner=self.corners[c].get(g, "")))
+            o.append(((self.mismatch if mismatch else {}).get(g) or self.groups[g]).format(corner=self.corners[c].get(g, "")))
         return o
 
     def spiceinit(self):

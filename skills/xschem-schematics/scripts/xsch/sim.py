@@ -16,7 +16,7 @@ from .values import sig
 
 VALUE = re.compile(r"^\s*([@\w.\[\]():#+-]+)\s*=\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(?=\s|$)", re.M | re.I)
 SHOW = re.compile(r"^\s*(plot|hardcopy|gnuplot|iplot|asciiplot|display|quit|exit)\b.*\n", re.M | re.I)
-KEYS = {"bench", "conditions", "units", "measures", "devices", "waves", "mismatch", "timeout", "note", "models"}
+KEYS = {"bench", "conditions", "units", "measures", "devices", "waves", "mismatch", "timeout", "note"}
 
 
 def spec(project, cell):

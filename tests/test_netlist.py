@@ -112,14 +112,33 @@ class Fingerprints(unittest.TestCase):
                             ("connection", "XM2 out inn t", "XM2 out inp t"), ("model", "sg13_lv_nmos", "sg13_hv_nmos"), ("a device more", ".ends", "XC2 out vss cap_cmim w=5u l=5u m=1\n.ends"), ("order of the pins", "inp inn out", "inn inp out")):
             self.assertNotEqual(mark(swap(AMP, pair)), first, f"{what}: the fingerprint has to change")
 
+    def test_blocks(self):
+        """A part of the circuit in a block of its own is the same circuit, and so is a block of one unit that stands there m times."""
+        mark = lambda t: netlist.of_cell(t, "amp", KIT)  # noqa: E731
+        lines = AMP.splitlines()
+        rest = [ln for ln in lines[2:-1] if not ln.startswith(("XM5", "XM6"))]
+        block = "\n".join([lines[0], ".subckt mirror a b s", "XM5 b a s s sg13_lv_nmos w=4u l=2u ng=1 m=2", "XM6 a a s s sg13_lv_nmos w=4u l=2u ng=1 m=1", ".ends", lines[1], *rest, "x1 ib t vss mirror", ".ends", ""])
+        self.assertEqual(mark(block), mark(AMP))
+        many = "\n".join([lines[0], ".subckt unit a b s", "XM5 b a s s sg13_lv_nmos w=4u l=2u ng=1 m=1", ".ends", lines[1], *(ln for ln in lines[2:-1] if not ln.startswith("XM5")), "x1 ib t vss unit m=2", ".ends", ""])
+        self.assertEqual(mark(many), mark(AMP))
+
     def test_bench(self):
         mark = lambda t: netlist.of_bench(t, KIT)  # noqa: E731
         first = mark(BENCH)
-        for what, *pair in (("measured lines", "meas tran top max v(out)", "meas tran low min v(out)"), ("a print", "print v(out)", "print v(inp)"), ("what is saved", "save all", "save v(out)"), ("name of a source", "V2 inp 0", "Vin inp 0")):
+        for what, *pair in (("what is saved", "save all", "save v(out)"), ("a plot", "write bench.raw", "write bench.raw\nplot v(out)"), ("name of a source", "V2 inp 0", "Vin inp 0")):
             self.assertEqual(mark(swap(BENCH, pair)), first, f"{what}: the fingerprint has to stay")
         for what, *pair in (("source", "dc 0.6 ac 1", "dc 0.7 ac 1"), ("bias", "I1 vdd ib 10u", "I1 vdd ib 12u"), ("load", "C1 out 0 1p", "C1 out 0 2p"), ("parameter", ".param vdd=1.2", ".param vdd=1.1"), ("temperature", ".temp 27", ".temp 85"),
-                            ("models", "mos_tt", "mos_ss"), ("analysis", "tran 1n 1u", "tran 1n 2u"), ("a device of the cell", "w=2u", "w=2.1u"), ("connection of the bench", "x1 inp out out", "x1 inp inp out")):
+                            ("models", "mos_tt", "mos_ss"), ("analysis", "tran 1n 1u", "tran 1n 2u"), ("a device of the cell", "w=2u", "w=2.1u"), ("connection of the bench", "x1 inp out out", "x1 inp inp out"), ("what is measured", "meas tran top max v(out)", "meas tran top min v(out)"), ("a value that is printed", "print v(out)", "print v(inp)")):
             self.assertNotEqual(mark(swap(BENCH, pair)), first, f"{what}: the fingerprint has to change")
+
+    def test_logic(self):
+        """Models of ngspice's own (XSPICE) in a bench: their nodes in brackets are the nets of the circuit, their settings count, inside a block too."""
+        mark = lambda t: netlist.of_bench(t, KIT)  # noqa: E731
+        t = "* t\nV1 clk 0 1\nR1 clk other 1k\nC1 other 0 1p\na1 [clk] [d] adc\na2 d q inv\nx1 clk y box\n.model adc adc_bridge(in_low=0.6)\n.model inv d_inverter\n.subckt box a b\na1 a b buf\n.model buf d_buffer(rise_delay=1n)\n.ends\n"
+        self.assertEqual([(m, n) for p, m, n, _ in netlist.flat(t, None, KIT) if p == "a1"], [("a adc ..", ["clk", "d"])])
+        self.assertEqual(mark(t.replace("a1 [clk]", "a7 [clk]").replace(" d ", " data ").replace("[d]", "[data]")), mark(t))
+        for pair in (("a1 [clk]", "a1 [other]"), ("in_low=0.6", "in_low=0.5"), ("rise_delay=1n", "rise_delay=2n"), ("a2 d q", "a2 ~d q")):
+            self.assertNotEqual(mark(swap(t, pair)), mark(t), pair)
 
     def test_places(self):
         """A device that gets another name is found again; the two halves of a pair are told apart by what they drive."""

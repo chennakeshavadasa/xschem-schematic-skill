@@ -80,7 +80,7 @@ Tested on one machine: Ubuntu 24.04, xschem 3.4.7, ngspice 47, Python 3.9 and 3.
 | [`skills/xschem-schematics`](skills/xschem-schematics) | the skill: `SKILL.md`, its pages in `references/`, the tool in `scripts/` |
 | [`mcp`](mcp) | the MCP server: the same commands as tools |
 | [`examples`](examples) | complete projects with programs, sheets, netlists, results and pictures |
-| [`tests`](tests) | `python3 -m unittest discover -s tests`: one planted fault for every rule, and the whole way with the real tools; about half a minute |
+| [`tests`](tests) | `python3 -m unittest discover -s tests`: one planted fault for every rule, and the whole way with the real tools; about a minute |
 
 ## Licence
 

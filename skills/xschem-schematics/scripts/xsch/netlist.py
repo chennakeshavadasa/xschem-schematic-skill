@@ -82,6 +82,10 @@ def flat(t, cell, kit, prefix="", nets=None, given=None, units=1.0, subs=None):
             n = 4 if first in "egm" else 3 if first in "jq" else 2
             yield path, " ".join([first] + [str(put(x)).lower() for x in w[1 + n:] if x.lower() != "m=1"]), [net(x) for x in w[1:1 + n]], {}
             continue
+        if first == "a":                                              # a model of ngspice's own (XSPICE): its nodes may stand in brackets, a ~ turns one round
+            w = [y for x in w for y in re.sub(r"%\w+|[\[\]()]", " ", x).split()]
+            yield path, f"a {w[-1].lower()} {''.join('~' if x[0] == '~' else '.' for x in w[1:-1])}", [net(x.lstrip("~")) for x in w[1:-1]], {}
+            continue
         par = {k.lower(): put(v) for k, v in (x.split("=", 1) for x in w if "=" in x)}
         w = [x for x in w if "=" not in x]
         model, nodes = w[-1], [net(n) for n in w[1:-1]]
@@ -144,12 +148,15 @@ def _mark(*a):
 
 
 def settings(t):
-    """What a bench tells the simulator besides its circuit: models, temperature, parameters, options and the commands that run something. Lines that measure, save and show do not count."""
+    """What a bench tells the simulator besides its circuit: models, temperature, parameters, options, the commands that run something, and those that work out a value: another meas line gives another number under the
+    same name. Lines that only save or show do not count."""
     o, sub = [], False
     for ln in logical(t):
         ln = " ".join(ln.split()).lower()
         sub = sub and not ln.startswith(".ends") or ln.startswith(".subckt")
-        if not sub and (ln[0] == "." or re.match(r"(tran|op|dc|ac|noise|alter|alterparam|set|option|reset|run|pz|tf)\b", ln)) and not re.match(r"\.(ends?|control|endc|save)\b", ln):
+        if sub:
+            o += [ln] if ln[0] == "." and not ln.startswith(".subckt") else []       # a model or a parameter inside a block
+        elif (ln[0] == "." or re.match(r"(tran|op|dc|ac|noise|sens|disto|sp|pss|pz|tf|alter|altermod|alterparam|set|option|reset|run|let|meas|measure|print|fourier|fft|psd|linearize|setplot)\b", ln)) and not re.match(r"\.(ends?|control|endc|save)\b", ln):
             o.append(ln)
     return o
 
