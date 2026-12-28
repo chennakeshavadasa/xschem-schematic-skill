@@ -2,7 +2,7 @@
 name: xschem-schematics
 description: Draw, check, simulate and document transistor-level and gate-level schematics in xschem with open process kits (IHP SG13G2, SkyWater SKY130, GlobalFoundries GF180MCU). Use whenever a circuit has to become a real .sch file that opens cleanly in the xschem window and simulates from it - an OTA, op-amp, comparator, bias, mirror, ring, divider, any cell or its test bench - or when somebody asks for a block symbol (.sym), a netlist from a drawing, a picture of a sheet, a comparison of two netlists (LVS), results over corners, supplies and temperatures in a table, review notes or layout notes on a sheet, or a check of an existing xschem file for missing symbols, crossing texts, wires that end nowhere, unnamed pins, oversized single transistors. Also for questions about how xschem finds symbols, netlists, or starts ngspice. Works from the command line and as an MCP server.
 license: Apache-2.0
-compatibility: Linux with Python 3.9 or later, numpy and Pillow, xschem 3.4.5 or later, ngspice 43 or later, an open process kit; Xvfb for pictures and the window test on a machine without a screen. Run "xsch.py doctor" to see what is missing.
+compatibility: Linux, Python 3.9 or later with numpy and Pillow, xschem (tested with 3.4.7), ngspice (tested with 47), an open process kit; Xvfb for pictures and xterm for the window test. Run "xsch.py doctor" to see what is missing.
 metadata:
   version: "1.0"
 ---

@@ -11,8 +11,8 @@ class Problem(Exception):
 
 
 HOW = {
-    "xschem": "Install xschem 3.4.5 or later (https://github.com/StefanSchippers/xschem), or set XSCHEM to its program file.",
-    "ngspice": "Install ngspice 43 or later (https://ngspice.sourceforge.io), or set NGSPICE to its program file.",
+    "xschem": "Install xschem (https://github.com/StefanSchippers/xschem; tested with 3.4.7), or set XSCHEM to its program file.",
+    "ngspice": "Install ngspice (https://ngspice.sourceforge.io; tested with 47), or set NGSPICE to its program file.",
     "Xvfb": "Install Xvfb (Debian and Ubuntu: apt-get install xvfb), or work on a machine with a screen (DISPLAY).",
     "xterm": "Install xterm (Debian and Ubuntu: apt-get install xterm): xschem's button Simulate opens ngspice in it.",
 }

@@ -69,7 +69,7 @@ def deck(t, kit, at, seed=None, extra=()):
     first, hit = next(iter(kit.corners)), 0
     for g in kit.groups:
         old, new = kit.lines((g,), first)[-1], kit.lines((g,), corner, mismatch=seed is not None and g in (kit.mismatch or {}))[-1]
-        t, n = re.subn(rf"^\s*{r'[ \t]+'.join(re.escape(w) for w in old.split())}[ \t]*$", lambda m, new=new: new, t, flags=re.M | re.I)
+        t, n = re.subn(r"^\s*" + r"[ \t]+".join(re.escape(w) for w in old.split()) + r"[ \t]*$", lambda m, new=new: new, t, flags=re.M | re.I)
         hit += n and "{corner}" in kit.groups[g]
     if not hit:
         raise Problem(f"The bench has no line that loads the models at the corner {first}, for example '{kit.lines(('mos',))[-1]}': its corner cannot be changed.")
