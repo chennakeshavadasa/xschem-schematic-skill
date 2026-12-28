@@ -6,6 +6,7 @@ import hashlib
 import math
 import re
 
+from . import netlist
 from .values import value
 
 
@@ -90,3 +91,10 @@ def compare(a, b, kit, fixed=(), allowed=(), tol=0.01):
                 else:
                     used.add(hit)
     return sorted(bad) + [f"listed deviation that is none: {', '.join(map(str, w))}" for i, w in enumerate(allowed) if i not in used]
+
+
+def differences(drawn, reference, cell, kit, allowed=()):
+    """The same for two netlists as texts. cell: the block that is compared; None: everything that stands outside a block."""
+    ports = [netlist.ports(t, cell) if cell else [] for t in (drawn, reference)]
+    bad = compare(list(netlist.flat(drawn, cell, kit)), list(netlist.flat(reference, cell, kit)), kit, sorted(set(ports[0]) & set(ports[1])), allowed)
+    return bad + ([f"the pins differ: {', '.join(ports[0])}; reference {', '.join(ports[1])}"] if sorted(ports[0]) != sorted(ports[1]) else [])

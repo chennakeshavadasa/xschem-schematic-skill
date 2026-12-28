@@ -74,9 +74,28 @@ def programs(project, names=()):
     return hit
 
 
+def sheets(project, wanted=()):
+    """[(sheet, its program)]: all sheets of the programs, or those that are named. A .sch file that no program draws is taken as it is; its program is None."""
+    here = lambda n: os.path.relpath(os.path.abspath(n), project.folder) if os.path.exists(n) else n if os.path.exists(project.path(n)) else None  # noqa: E731
+    free = [here(n)[:-4] for n in wanted if n.endswith(".sch") and here(n)]
+    try:
+        every = [(r, P) for P in programs(project) for r in P.sheets]
+    except Problem:
+        if not free:
+            raise
+        every = []
+    short = [n[:-4] if n.endswith(".sch") else n for n in wanted]
+    own = [(r, P) for r, P in every if not wanted or r in free or any(n in (r, os.path.basename(r)) for n in short)]
+    out = own + [(f, None) for f in dict.fromkeys(free) if f not in [r for r, _ in own]]
+    if not out:
+        raise Problem(f"There is no sheet {', '.join(wanted)}. There are: {', '.join(r for r, _ in every) or 'none'}")
+    return out
+
+
 def draw(project, P):
     """Writes the symbols and sheets of one program. Returns what found no room."""
     use(project)
+    project.program = P.file
     for ref, f in P.symbols.items():
         put(project.path(ref), f())
     bad = []

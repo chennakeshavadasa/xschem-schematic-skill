@@ -129,7 +129,7 @@ def on(p, w, inside=False):
 
 
 def overlap(w, box, m=0.0):
-    """Length of a straight line inside a box that is m smaller on every side."""
+    """Length of a straight line inside a box that is m smaller on every side (m below 0: larger)."""
     a, b, c, d = w
     x1, y1, x2, y2 = box[0] + m, box[1] + m, box[2] - m, box[3] - m
     if x1 >= x2 or y1 >= y2:
@@ -138,9 +138,10 @@ def overlap(w, box, m=0.0):
         return max(0.0, min(max(a, c), x2) - max(min(a, c), x1)) if y1 < b < y2 else 0.0
     if a == c:
         return max(0.0, min(max(b, d), y2) - max(min(b, d), y1)) if x1 < a < x2 else 0.0
-    n = 20                                                            # a slanted line: sampled
-    pts = [(a + (c - a) * i / n, b + (d - b) * i / n) for i in range(n + 1)]
-    return sum(x1 < x < x2 and y1 < y < y2 for x, y in pts) / (n + 1) * ((c - a) ** 2 + (d - b) ** 2) ** 0.5
+    lo, hi = 0.0, 1.0                                                 # a slanted line: the part of it between the four edges
+    for p, q, r, s in ((a, c - a, x1, x2), (b, d - b, y1, y2)):
+        lo, hi = max(lo, min((r - p) / q, (s - p) / q)), min(hi, max((r - p) / q, (s - p) / q))
+    return max(0.0, hi - lo) * ((c - a) ** 2 + (d - b) ** 2) ** 0.5
 
 
 def meet(p, q, m=0.0):

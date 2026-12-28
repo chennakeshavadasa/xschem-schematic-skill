@@ -10,7 +10,7 @@ C1 net2 0 1 m=1
 .lib cornerMOSlv.lib mos_tt
 
 .param vdd=1.2
-.param vcm='vdd/2' ib=10u cl=1p
+.param vcm='0.55*vdd' ib=10u cl=1p
 .temp 27
 .control
 save all
@@ -31,12 +31,12 @@ plot gain phase xlog
 .endc
 
 .subckt ota5t inp inn out ib VDD VSS
-XM3 x x VDD VDD sg13_lv_pmos w=2.2u l=1u ng=1 m=2 mm_ok=1
-XM4 out x VDD VDD sg13_lv_pmos w=2.2u l=1u ng=1 m=2 mm_ok=1
-XM1 x inp tail VSS sg13_lv_nmos w=2.8u l=1u ng=1 m=2 mm_ok=1
-XM2 out inn tail VSS sg13_lv_nmos w=2.8u l=1u ng=1 m=2 mm_ok=1
-XM5 tail ib VSS VSS sg13_lv_nmos w=3.6u l=2u ng=1 m=2 mm_ok=1
-XM6 ib ib VSS VSS sg13_lv_nmos w=3.6u l=2u ng=1 m=1 mm_ok=1
+XM3 x x VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=2 mm_ok=1
+XM4 out x VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=2 mm_ok=1
+XM1 x inp tail VSS sg13_lv_nmos w=7u l=2.5u ng=1 m=2 mm_ok=1
+XM2 out inn tail VSS sg13_lv_nmos w=7u l=2.5u ng=1 m=2 mm_ok=1
+XM5 tail ib VSS VSS sg13_lv_nmos w=7u l=2u ng=1 m=2 mm_ok=1
+XM6 ib ib VSS VSS sg13_lv_nmos w=7u l=2u ng=1 m=1 mm_ok=1
 .ends
 
 .end

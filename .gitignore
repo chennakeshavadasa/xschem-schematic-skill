@@ -2,7 +2,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 # what xschem and ngspice write while somebody works in a project
-simulations/*
-!simulations/.spiceinit
+**/simulations/*
+!**/simulations/.spiceinit
 *.raw
 *.log
+# photographs of the window show paths of the machine they were taken on
+*_window.png

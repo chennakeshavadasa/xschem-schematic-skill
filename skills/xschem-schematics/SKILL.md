@@ -56,8 +56,9 @@ Each of them is checked by `check` unless it says "by eye".
 and under no text. A dot only where three meet; never four in one point. Signal from left to right, supply on top, ground at the bottom (by eye). A pair is drawn as a mirror image, a current mirror on one gate line with the device
 that sets the current beside those that copy it (by eye).
 
-**Devices.** Every transistor, resistor, capacitor and gate is the kit's own symbol with the kit's own model, in xschem's own colours. None is invented. **No single large transistor:** a wide one is made of equal units, each at most the
-kit's largest finger wide with at most two fingers, times `m`. Two transistors in series that imitate a longer one need a listed reason. No ideal element inside a cell.
+**Devices.** Every transistor, resistor, capacitor and gate is the kit's own symbol with the kit's own model, in xschem's own colours. None is invented. **No single large device of any kind:** one unit of a transistor has at most two
+fingers, each at most as wide as the kit's largest finger (10 um); one capacitor is at most 10 um a side; one resistor is at most 20 um long. Whatever is larger is made of equal units: transistors and capacitors times `m`, resistors in
+series. The limits are settings of the project (`finger_um`, `fingers`, `length_um`, `cap_um`, `res_um` in `xsch.json`). Two transistors in series that imitate a longer one need a listed reason. No ideal element inside a cell.
 
 **Symbols of one's own cells** are a small picture of the circuit inside, never an empty box: small transistors with thick gate and channel and a filled arrow, or gates. An amplifier or comparator shows plus and minus at its inputs, a
 clock input its triangle, an input that acts when low its ring. Every pin has a straight lead that touches the picture, and its name. **No line with a step in it:** such connections look like snakes. More: [references/symbols.md](references/symbols.md).

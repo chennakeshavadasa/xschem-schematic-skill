@@ -322,12 +322,13 @@ class Sheet:
     def title(self, what, state, date, x=20, y=None, w=None, condition=None, files=None, run=None):
         """The title at the lower left: name, what it is, authors, state, date, condition of the numbers; beside it the files behind the sheet, how to run it, and what the colours mean. Returns the lower edge."""
         r = self.record
-        cell = r["cell"] if r and self.bench else self.name
+        cell = r["cell"] if r and self.bench else self.name[3:] if self.bench and self.name.startswith("tb_") else self.name
         if condition is None:
             condition = "Numbers at the circuit: " + r["nominal"] + ". No layout yet: without its wires." if r else "No recorded results yet."
-        prog = f"{self.p['programs']}/{self.program}" if getattr(self, "program", "") else self.p["programs"]
+        prog = "/".join(filter(None, (self.p["programs"], self.p.program)))
+        bench = self.ref if self.bench else f"{self.p['benches']}/{r['bench'] if r else 'tb_' + self.name}"
         files = files or f"{self.ref}.sch, drawn by {prog}; netlist netlists/{self.name}.spice; results results/{cell}.json"
-        run = run or (f"start xschem in the project's folder, open {self.ref if self.bench else 'the bench'}.sch, press Netlist and Simulate: the nominal condition. All conditions: xsch.py simulate {cell}")
+        run = run or f"start xschem in the project's folder, open {bench}.sch, press Netlist and Simulate: the nominal condition. All conditions: xsch.py simulate {cell}"
         key = [(WIRE, "wires and the names of nets"), (SIZE, "W / L in um, fingers, equal units m"), (CUR, "current of a branch, at its supply or ground"), (OP, "gm/ID, voltages, resistances"), (LAY, "for the layout: must match, must be short")]
         c = 140 + max(width(t, 0.24) for _, t in key)
         y = self.low() + 16 if y is None else y

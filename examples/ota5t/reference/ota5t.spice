@@ -1,0 +1,11 @@
+* The amplifier as a netlist written by hand. The drawn one is compared with it: names, order and units in place of fingers do not matter.
+.subckt ota5t inp inn out ib vdd vss
+* pair and its current
+Xpos  a    inp  com  vss  sg13_lv_nmos w=14u  l=2.5u ng=2 m=1
+Xneg  out  inn  com  vss  sg13_lv_nmos w=14u  l=2.5u ng=2 m=1
+Xsum  com  ib   vss  vss  sg13_lv_nmos w=14u  l=2u   ng=2 m=1
+Xref  ib   ib   vss  vss  sg13_lv_nmos w=7u   l=2u   ng=1 m=1
+* load: the left half sets the gate line, the right half copies
+Xset  a    a    vdd  vdd  sg13_lv_pmos w=8.8u l=1u   ng=2 m=1
+Xcopy out  a    vdd  vdd  sg13_lv_pmos w=8.8u l=1u   ng=2 m=1
+.ends

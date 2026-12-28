@@ -20,6 +20,7 @@ if {![info exists env(PDK_ROOT)] || ![file isdirectory $env(PDK_ROOT)/$xsch_kit]
   puts stderr "The process kit $xsch_kit was not found. Set PDK_ROOT to the folder that contains $xsch_kit, then start xschem again."
 }
 set env(PDK) $xsch_kit
+if {![info exists env(PWD)]} {set env(PWD) [pwd]}
 source $env(PDK_ROOT)/$xsch_kit/libs.tech/xschem/xschemrc
 set XSCHEM_LIBRARY_PATH "$xsch_here:$XSCHEM_LIBRARY_PATH"
 set netlist_dir $xsch_here/simulations

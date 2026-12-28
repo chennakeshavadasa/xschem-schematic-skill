@@ -81,27 +81,10 @@ def draw(a):
     return dict(ok=not bad, files=out, no_room=bad), "\n".join([f"-> {f}" for f in out] + [f"! {b}" for b in bad])
 
 
-def refs(p, wanted):
-    """The sheets of the programs, or those that are named; a .sch file that no program draws is taken as it is."""
-    from xsch import build
-    free = [os.path.relpath(os.path.abspath(n), p.folder) if os.path.exists(n) else n for n in wanted if n.endswith(".sch") and (os.path.exists(n) or os.path.exists(p.path(n)))]
-    try:
-        every = [r for P in build.programs(p) for r in P.sheets]
-    except Problem:
-        if not free:
-            raise
-        every = []
-    own = [r for r in every if not wanted or r in names(free) or any(n in (r, os.path.basename(r)) for n in names(wanted))]
-    out = own + [f[:-4] for f in free if f[:-4] not in own]
-    if not out:
-        raise Problem(f"There is no sheet {', '.join(wanted)}. There are: {', '.join(every)}")
-    return out
-
-
 def picture(a):
     from xsch import build
     p = Project(a.project)
-    o = [build.picture(p, r, a.out if a.out else None, a.scale) for r in refs(p, a.names) if a.force or a.out or build.pictured(p, r) != build.stamp(p, r) or a.scale != 2]
+    o = [build.picture(p, r, a.out if a.out else None, a.scale) for r, _ in build.sheets(p, a.names) if a.force or a.out or build.pictured(p, r) != build.stamp(p, r) or a.scale != 2]
     return dict(ok=True, pictures=o), "\n".join([f"-> {f}" for f in o] or ["every picture is of today"])
 
 
@@ -137,9 +120,7 @@ def compare(a):
     cell = a.cell or next((k for k in N.subckts(t[1]) if k and k in N.subckts(t[0])), None)
     if not cell and any(k for x in t for k in N.subckts(x)):
         raise Problem("The two netlists have no block of the same name: say which one with --cell.")
-    ports = [N.ports(x, cell) for x in t] if cell else [[], []]
-    bad = lvs.compare(list(N.flat(t[0], cell, p.kit)), list(N.flat(t[1], cell, p.kit)), p.kit, sorted(set(ports[0]) & set(ports[1])))
-    bad += [f"the pins differ: {', '.join(ports[0])}; reference {', '.join(ports[1])}"] if sorted(ports[0]) != sorted(ports[1]) else []
+    bad = lvs.differences(*t, cell, p.kit)
     return dict(ok=not bad, cell=cell, differences=bad), "\n".join(bad or [f"{cell or 'the two netlists'}: the same circuit"])
 
 
@@ -185,9 +166,10 @@ def table(a):
 def window(a):
     from xsch import build, window as w
     p = Project(a.project)
-    ref = refs(p, [a.name])[0]
+    ref = build.sheets(p, [a.name])[0][0]
     out = os.path.abspath(a.out or p.path("pictures", os.path.basename(ref) + "_window.png"))
-    build.programs(p) if not os.path.exists(p.path(ref + ".sch")) else None
+    if not os.path.exists(p.path(ref + ".sch")):
+        raise Problem(f"There is no {ref}.sch yet. Run: xsch.py draw")
     r = w.press(p, ref + ".sch", out, a.wait, clean_env=a.clean)
     return r, (f"ok: xschem wrote {r['netlist']} and ngspice {r['raw']} in {r['seconds']} s" if r["ok"] else f"FAILED: netlist {r['netlist'] or 'not written'}, raw file {r['raw'] or 'not written'}\n{r['text']}") + f"\n-> {out}"
 
@@ -196,12 +178,6 @@ def current(a):
     from xsch import build
     bad = build.current(Project(a.project), names(a.names))
     return dict(ok=not bad, old=bad), "\n".join(bad or ["every sheet, netlist, picture and result is current"])
-
-
-def gallery(a):
-    from xsch import pages
-    f = pages.gallery(Project(a.project))
-    return dict(ok=True, file=f), f"-> {f}"
 
 
 def parser():
@@ -235,7 +211,6 @@ def parser():
     add(table, "the recorded values as a markdown table", A("cell"))
     add(window, "open a bench in the real window, press Netlist and Simulate, photograph", A("name"), A("--out"), A("--wait", type=float, default=60, help="seconds"), A("--clean", action="store_true", help="with only HOME, PATH and PDK_ROOT set"))
     add(current, "is every file what its program draws today?", A("names", nargs="*"))
-    add(gallery, "a page with all pictures and the state of every sheet")
     return ap
 
 

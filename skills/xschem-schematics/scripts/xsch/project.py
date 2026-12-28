@@ -14,9 +14,12 @@ DEFAULT = {
     "benches": "tb",                                              # folder of the test benches; every other folder holds cells
     "grounds": ["0", "gnd*", "vss*", "agnd*", "dgnd*", "vgnd*"],   # names of nets that are a ground
     "supplies": ["vdd*", "vcc*", "avdd*", "dvdd*", "vpwr*"],      # names of nets that are a supply
-    "unit_um": None,                                              # largest width of one unit with all its fingers; null: the kit's largest finger
+    "bias": ["vb*", "ib*", "bias*", "vref*", "iref*"],             # names of bias lines and settings: like a supply, they may be joined by their name
+    "finger_um": None,                                            # largest width of one finger of a transistor; null: the kit's own
     "fingers": 2,                                                 # largest number of fingers in one unit
-    "length_um": None,                                            # largest length; null: the kit's own
+    "length_um": None,                                            # largest length of a transistor; null: the kit's own
+    "cap_um": 10,                                                 # largest side of one capacitor; a larger one is made of many equal small units times m
+    "res_um": 20,                                                 # largest length of one resistor; a longer one is made of equal ones in series
     "models": [],                                                 # patterns of device models that may be used; empty: all of the kit
     "empty": 0.07,                                                # largest empty rectangle, share of the sheet
     "devices": 25,                                                # more devices than this on one sheet: make blocks
@@ -41,6 +44,7 @@ class Project:
             raise Problem(f"{p}: unknown setting {', '.join(odd)}. There are: {', '.join(DEFAULT)}")
         self.set = {**DEFAULT, **own}
         self.kit = pdk.load(self.set["pdk"])
+        self.program = ""                                             # the drawing program that runs now: the title of a sheet names it
 
     def __getitem__(self, k):
         return self.set[k]
@@ -57,8 +61,8 @@ class Project:
         return f"Authors: {self['authors']}"
 
     @property
-    def unit(self):
-        return self["unit_um"] or self.kit.finger_um
+    def finger(self):
+        return self["finger_um"] or self.kit.finger_um
 
     @property
     def length(self):
@@ -67,11 +71,20 @@ class Project:
     def is_bench(self, ref):
         return ref.split("/")[0] == self["benches"]
 
+    def _fits(self, name, setting):
+        return any(fnmatch.fnmatch(name.lower(), p.lower()) for p in self[setting])
+
     def ground(self, net):
-        return any(fnmatch.fnmatch(net.lower(), p.lower()) for p in self["grounds"])
+        return self._fits(net, "grounds")
 
     def supply(self, net):
-        return any(fnmatch.fnmatch(net.lower(), p.lower()) for p in self["supplies"])
+        return self._fits(net, "supplies")
+
+    def bias(self, net):
+        return self._fits(net, "bias")
+
+    def allowed(self, model):
+        return self._fits(model, "models")
 
     def folders(self):
         """Where xschem looks for a symbol, in its order: the project first, then the kit, then xschem's own library."""
