@@ -60,7 +60,14 @@ parts (`--part 100 60 700 580 --out detail.png`, in the units of the sheet). The
 | `wire-under-text` | a wire runs under a text | move the text or the wire |
 | `named-net` | parts of a net are joined only by its name | draw the wire; a name in its place is for supplies, grounds, bias lines (setting 'bias' in xsch.json) and one long run on a sheet |
 | `two-names` | one piece of wire has two names, so two nets are joined | take one of the names away, or separate the wires |
+| `wire-over-wire` | two wires lie over each other: they are one net, and the window shows a single line | draw the line once, or move one of the two wires |
 | `open-pin` | a pin of a device is joined with nothing | draw its wire; an output that stays open on purpose gets s.open() |
+| `loose-name` | the name of a net lies on no wire and on no pin | put it exactly on the wire: one unit beside it, and the wire has another name without any message |
+| `bus-width` | a net has not as many bits as the pins on it take: xschem uses its bits again from the start, or leaves the last ones out, without a message | make the two widths equal; one net for all members of an array has a name without a range |
+| `lone-port` | a pin of the cell that nothing on its sheet uses | lead its wire to a device, or take the pin away; is its name the one of the net? |
+| `two-outputs` | two outputs drive one net | is a wire laid over another one, or a name used twice? What is meant so (outputs that can switch off, currents that are added) goes into ACCEPT |
+| `undriven` | nothing drives a net: only gates, inputs and capacitors hang on it | look at its name and at its wire: a gate line that lost its diode has no drain on it |
+| `idle-net` | nothing uses a net of the cell: a single pin, or drains alone | look for the wire or the name that is missing: the gate line of a diode, the output; an output that stays open on purpose gets s.open() |
 | `off-grid` | a symbol or the end of a wire is not on the grid of 10 | move it to multiples of 10: beside the grid a wire can miss a pin without showing it |
 | `unnamed-pin` | a pin of the sheet or a net name is empty | give it a name (attribute lab) |
 
@@ -85,6 +92,7 @@ parts (`--part 100 60 700 580 --out detail.png`, in the units of the sheet). The
 | `size-digits` | a width or a length has more significant digits than a process can hold | round it: xsch.few(4.00759) is 4; the number of digits is a setting of xsch.json (digits) |
 | `match-frame` | devices that must match do not stand in a dashed frame with a letter and a colour, or the layout notes name others | s.match('input pair', 'M1 M2'); the matching line of the layout notes names the same devices, or says none |
 | `size-grid` | a size is not on the kit's grid, so it cannot be laid out | round the width of a finger and the length to the grid |
+| `always-off` | a transistor has its gate on its own source, so it never conducts | lead the gate to the drain (a diode) or to its line; a device that is meant to stay off goes into ACCEPT |
 | `series-transistors` | two transistors in series on one gate line imitate a longer one | use one length that the kit has; if the row is wanted, list the reason in ACCEPT |
 | `name-twice` | two devices have the same name | give every device its own name |
 | `too-many-devices` | more devices on one sheet than a reader can take in | make blocks with their own sheets and symbols (setting 'devices' in xsch.json) |
@@ -100,7 +108,7 @@ parts (`--part 100 60 700 580 --out detail.png`, in the units of the sheet). The
 | `pin-name` | a pin of a symbol does not show its name | write the name beside its lead |
 | `step` | a line in a symbol has a step in it | lead the line straight, or let the two parts stand on one height |
 | `symbol-ports` | the pins of a symbol are not those of its sheet | make names and directions the same in both |
-| `no-sheet` | a cell has a symbol but no sheet, so nothing of it reaches the netlist | draw its sheet beside the symbol, or mark a symbol that lives from the code of a bench with bench=True |
+| `no-sheet` | a cell has a symbol but no sheet, or a symbol whose type keeps xschem from reading the sheet, so nothing of it reaches the netlist | draw its sheet beside the symbol (type=subcircuit), or mark a symbol that lives from the code of a bench with bench=True |
 
 **Numbers**
 
@@ -115,6 +123,7 @@ parts (`--part 100 60 700 580 --out detail.png`, in the units of the sheet). The
 | `total-current` | the current of the whole cell does not stand at its supply pin | s.current(place of the supply pin, sum of the branches, 'a') |
 | `markers` | a plot holds markers: values over corners, temperatures or supplies have to stand in a table | s.pvt() or s.conditions() writes the exact values; a plot is for a continuous axis |
 | `no-table` | the values over corners, temperatures and supplies do not stand in a table | s.pvt(x, y, w, title) |
+| `curve-outside` | a curve leaves the frame of its plot | s.plot() ends it at the frame; make the range of the axis larger where the curve matters |
 
 **What a reviewer needs**
 
@@ -130,6 +139,9 @@ parts (`--part 100 60 700 580 --out detail.png`, in the units of the sheet). The
 
 | Rule | Finds | Repair |
 |---|---|---|
+| `unused-pin` | a pin of the cell stands in its .subckt line and in no line of its netlist | its net has another name there: of two names on one wire xschem takes the one that stands first in the file |
+| `global-net` | a sign of a supply or a ground makes its net global: it takes the net away from the pins of this name in every block | s.supply() and s.ground() write global=false |
+| `model-pins` | a model in the code of a bench has other pins than its symbol, or the same in another order | write its .subckt line with the pins in the order of the symbol: only the order counts |
 | `reference` | the circuit is not that of its reference netlist | repair the drawing or the reference; a wanted difference is listed in DEVIATE |
 | `exception-unused` | an exception is listed that nothing needs | take the entry out of ACCEPT |
 

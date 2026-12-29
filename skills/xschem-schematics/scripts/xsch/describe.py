@@ -9,6 +9,7 @@ A CALL is a list: the name of a method of Sheet, its values in order, and at the
     "$M1.D"         the place of pin D of M1            "$M1.D.x"       its x (or .y), also with a number added: "$M1.D.x+40"
     "$low"          what the call with "as": "low" gave, for example the lower edge of a table; "$low+16"
     "$M1:id"        a recorded value of the working point (id, gm, gmid, vds, ...); "$M3:id+M4:id" adds them; nothing is written while there are no results
+    "$X3[3:0].on_n", "$x1.code[2:0].y", "$x3[3].xm1:id"   the same with an array, a pin that is a bus, and a device inside one of the cells
     {"models": ["mos"]}   the lines that load the models of the kit, for a block of code
 
 A list of texts where one text is wanted stands for its lines."""
@@ -20,11 +21,12 @@ from . import strokes
 from .sheet import Sheet
 from .tools import Problem
 
-CALLS = {"put", "dev", "gate", "source", "wire", "port", "rail", "net", "to", "open", "ground", "supply", "code", "text", "line", "rect", "poly", "current", "beside", "gmid", "match", "mark", "boxes", "notes", "title", "table",
+CALLS = {"put", "dev", "gate", "source", "wire", "port", "rail", "net", "to", "open", "ground", "supply", "tap", "code", "text", "line", "rect", "poly", "current", "beside", "gmid", "match", "mark", "boxes", "notes", "title", "table",
          "results", "pvt"}
 STROKES = {"line", "path", "shape", "rect", "ring", "dot", "label", "plus", "minus", "wave", "bar", "mos", "inverter", "buffer", "nand", "amplifier", "clock", "flipflop"}
 LINES = {"does", "spec", "files", "run", "what"}                      # named values that are one text; also the ones in order of notes and text
-PLACE = re.compile(r"\$(\w+)(?:\.(\w+?))?(?:\.(x|y))?\s*(?:([+-])\s*(\d+(?:\.\d+)?))?")
+NAME = r"\w+?(?:\[[\d:.,]+\]\w*)?"                                    # M1, X3[3:0]
+PLACE = re.compile(rf"\$({NAME})(?:\.({NAME}))?(?:\.(x|y))?\s*(?:([+-])\s*(\d+(?:\.\d+)?))?")
 
 
 def named(f, d):
@@ -45,10 +47,10 @@ class Reader:
 
     def look(self, v):
         """The value that a text with $ stands for."""
-        if ":" in v:
-            q = [self.s.op(*p.split(":")) for p in v[1:].replace(" ", "").split("+")]
-            return None if None in q else sum(q)
         m = PLACE.fullmatch(v)
+        if not m and ":" in v:
+            q = [self.s.op(*p.rsplit(":", 1)) for p in v[1:].replace(" ", "").split("+")]
+            return None if None in q else sum(q)
         if not m:
             raise Problem(f"{v} is neither a place ($M1.D, $M1.D.x+40), nor a kept value ($low+16), nor a recorded one ($M1:id)")
         if m[2]:

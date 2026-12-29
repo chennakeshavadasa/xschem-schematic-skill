@@ -1,0 +1,19 @@
+# xschem reads this file when it is started in this folder. Written by "xsch.py init"; nothing in it belongs to one machine.
+# It finds the process kit, puts this folder first in the search path of symbols, and sets where Netlist and Simulate write.
+set xsch_here [file dirname [file normalize [info script]]]
+set xsch_kit ihp-sg13g2
+if {![info exists env(PDK_ROOT)] || ![file isdirectory $env(PDK_ROOT)/$xsch_kit]} {
+  foreach d [list $env(HOME)/.ciel $env(HOME)/.volare /usr/share/pdk /usr/local/share/pdk /foss/pdks $env(HOME)/pdk] {
+    if {[file isdirectory $d/$xsch_kit]} {set env(PDK_ROOT) $d; break}
+  }
+}
+if {![info exists env(PDK_ROOT)] || ![file isdirectory $env(PDK_ROOT)/$xsch_kit]} {
+  puts stderr "The process kit $xsch_kit was not found. Set PDK_ROOT to the folder that contains $xsch_kit, then start xschem again."
+}
+set env(PDK) $xsch_kit
+if {![info exists env(PWD)]} {set env(PWD) [pwd]}
+source $env(PDK_ROOT)/$xsch_kit/libs.tech/xschem/xschemrc
+set XSCHEM_LIBRARY_PATH "$xsch_here:$XSCHEM_LIBRARY_PATH"
+set netlist_dir $xsch_here/simulations
+set svg_font_name {Liberation Sans}
+set cairo_font_name {Liberation Sans}

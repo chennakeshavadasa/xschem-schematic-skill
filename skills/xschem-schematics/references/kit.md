@@ -102,11 +102,12 @@ A `.py` file in `programs/` without `SHEETS` and `SYMBOLS` is a helper that othe
 
 | Call | What it does |
 |---|---|
-| `s.dev(kind, name, x, y, rot=0, flip=0, body=None, w=None, l=None, ng=1, m=1, **a)` | a device of the kit, an ideal element, or a cell of your own by its file (`"cells/inv.sym"`). `w` and `l` in um: `w` is the width of one unit with all its `ng` fingers, `m` the number of equal units. The body of a transistor is wired to its source, or goes to the net that `body` names. Further values become attributes of the symbol. `xsch.py kinds` lists the kinds |
+| `s.dev(kind, name, x, y, rot=0, flip=0, body=None, w=None, l=None, ng=1, m=1, **a)` | a device of the kit, an ideal element, or a cell of your own by its file (`"cells/inv.sym"`). `w` and `l` in um: `w` is the width of one unit with all its `ng` fingers, `m` the number of equal units. The body of a transistor is wired to its source, or goes to the net that `body` names. Further values become attributes of the symbol. A name with a range, `"X3[3:0]"`, is an array ([buses.md](buses.md)). `xsch.py kinds` lists the kinds |
 | `s.gate(kind, name, x, y, vdd, vss, flip=0, size=1)` | a gate of the kit's library: `s.gate("nand2", "x3", 400, 200, "VDD", "VSS")` |
 | `s.put(ref, name, x, y, rot=0, flip=0, pins=None, **a)` | any symbol file, with its own texts |
 | `s.source(name, x, y, value, flip=1, kind="v")` | a source of a bench: its upper end at (x, y), its lower end on ground |
-| `s.wire(*pts)` | one wire through these points; pins are points. Two neighbours that share neither x nor y are joined with one turn: first along x, then along y |
+| `s.wire(*pts, bus=False)` | one wire through these points; pins are points. Two neighbours that share neither x nor y are joined with one turn: first along x, then along y. `bus`: a thick wire, for a net of several bits |
+| `s.tap(bit, x, y, rot=0, flip=0)` | one bit of a bus: a short slanted line at (x, y) on the bus; the wire of the bit begins at its pin: `i = s.tap(2, 300, 460); s.wire(i.tap, m1.G)` ([buses.md](buses.md)) |
 | `s.port(kind, net, x, y, below=False, flip=None)` | a pin of the cell: `"in"`, `"out"` or `"io"`. `below`: an input whose wire comes from below. `flip=1`: an input at the right side |
 | `s.rail(net, y, x, *pins, kind="io")` | a supply or a ground: its pin at (x, y), a level wire, and an upright wire to each of the given pins |
 | `s.net(name, x, y, up=False, flip=1)` | the name of a wire, written above it from x on; `up` beside an upright wire |
@@ -115,7 +116,8 @@ A `.py` file in `programs/` without `SHEETS` and `SYMBOLS` is a helper that othe
 | `s.open(at, flip=1)` | an output that stays open on purpose |
 | `s.code(x, y, blocks, title="THE CODE OF THE BENCH")` | the text of a bench in blocks `(name, distance from the left one, text or list of lines)` |
 
-`s.kit.lines(("mos", "res"))` gives the lines that load the models of these groups at the nominal corner. A return value of `dev`, `gate`, `put` and `source` is the placed device with its pins.
+`s.kit.lines(("mos", "res"))` gives the lines that load the models of these groups at the nominal corner. A return value of `dev`, `gate`, `put` and `source` is the placed device with its pins; the pin `code[2:0]` of a symbol is `x1.code`.
+`names("X3[3:0]")` (from `xsch`) gives the single names of an array or a bus.
 
 ## Numbers from the results
 
@@ -123,7 +125,7 @@ They are only there while the results belong to the circuit ([results.md](result
 
 | Call | What it does |
 |---|---|
-| `s.op(device, what=None)` | the recorded working point of a transistor: `s.op(m1, "id")`, also gm, gds, vth, vdsat, vgs, vds, gmid; without `what` all of them; `None` without results |
+| `s.op(device, what=None)` | the recorded working point of a transistor: `s.op(m1, "id")`, also gm, gds, vth, vdsat, vgs, vds, gmid; without `what` all of them; `None` without results. A transistor inside a block by its path: `s.op("x3[3].xm1", "id")` |
 | `s.gmid(*insts)` | the gm/ID beside each of these transistors |
 | `s.current(at, value, side="l", size=0.24)` | the current of a branch **at the node** where it meets its supply or ground; side `"l"`, `"r"`, `"a"` above or `"b"` below; nothing is written for `None` |
 | `s.beside(inst, *lines, layer=OP, size=0.23)` | more lines under the size of a transistor |
@@ -204,7 +206,8 @@ For whoever cannot write or may not run a program. A call is a list: the name of
 | `"$M1.D"`, `"$M1.D.x"`, `"$M1.D.y"` | the place of a pin, its x, its y |
 | `"$M1.D.x+40"`, `"$low+16"` | the same with a number added or taken away |
 | `{"as": "low"}` | among the named values: keeps what the call returns under this name |
-| `"$M1:id"`, `"$M3:id+M4:id"` | a recorded value, a sum of recorded values: `["current", ["$M3.S.x", 100], "$M3:id", "a"]` |
+| `"$X3[3:0].on_n"`, `"$x1.code"` | a pin of an array; a pin `code[2:0]` without its range |
+| `"$M1:id"`, `"$M3:id+M4:id"`, `"$x3[3].xm1:id"` | a recorded value, a sum of recorded values, one inside a block: `["current", ["$M3.S.x", 100], "$M3:id", "a"]` |
 | `{"models": ["mos", "res"]}` | the lines that load the models, in a block of `code` |
 
 A list of texts where one text is wanted stands for its lines. The tables `reference`, `accept` and `deviate` have the same meaning as in Python. Not available here: `plot`, `histogram`, `stack` and `conditions`, which need values that a

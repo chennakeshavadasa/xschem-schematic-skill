@@ -75,17 +75,19 @@ def unesc(t):
 
 
 def attrs(a):
-    """The attributes of an instance as xschem writes them."""
+    """The attributes of an instance as xschem writes them. A quotation mark or a backslash inside a value gets a backslash, and the file doubles that one: two stand before a quotation mark. Without them the value ends there, and
+    the rest of a block of code is lost without a message."""
     out = []
     for k, v in a.items():
-        v = esc(f"{v:g}" if isinstance(v, float) else str(v))
+        v = f"{v:g}" if isinstance(v, float) else str(v)
+        v = esc(v.replace("\\", "\\\\").replace('"', '\\"'))
         out.append(f'{k}="{v}"' if re.search(r"\s", v) or v == "" else f"{k}={v}")
     return " ".join(out)
 
 
 def attributes(a):
     """{name: value} of a list of attributes; a value with spaces stands in quotation marks."""
-    return {k: unesc(v[1:-1] if v.startswith('"') else v) for k, v in re.findall(r'([\w.]+)=("(?:[^"\\]|\\.)*"|\S+)', a, re.S)}
+    return {k: re.sub(r"\\(.)", r"\1", v[1:-1] if v.startswith('"') else v, flags=re.S) for k, v in re.findall(r'([\w.]+)=("(?:[^"\\]|\\.)*"|(?:[^\s\\]|\\.)+)', unesc(a), re.S)}
 
 
 def records(t):

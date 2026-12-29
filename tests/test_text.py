@@ -83,6 +83,9 @@ class Described(unittest.TestCase):
         rows = re.findall(r"^\| `([a-z-]+)` \| (.*?) \| (.*?) \|$", read(PAGES, "drawing.md"), re.M)
         self.assertEqual({r[0]: (r[1], r[2]) for r in rows if r[0] in check.RULES}, {k: tuple(x.replace("|", "\\|") for x in v) for k, v in check.RULES.items()})
 
+    def test_number_of_rules(self):
+        self.assertIn(f"against {len(check.RULES)} rules", read(ROOT, "README.md"))
+
     def test_every_call(self):
         """kit.md has every call of a sheet with its values as they are in the code; every stroke of a symbol stands in symbols.md."""
         t = read(PAGES, "kit.md")

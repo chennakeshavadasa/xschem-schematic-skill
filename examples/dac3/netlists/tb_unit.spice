@@ -1,0 +1,41 @@
+* tb_unit: written by xschem from tb/tb_unit.sch, not by hand
+V1 VDD 0 'vdd'
+x0 vb 0 vb VDD unit
+x1 vb net1 iout VDD unit
+I1 vb 0 'ib'
+V3 net1 0 0
+V2 iout 0 0.35
+
+.lib cornerMOSlv.lib mos_tt
+
+.param vdd=1.2
+.param ib=10u
+.temp 27
+.control
+save all
+op
+let sup = v(vdd)
+alter v3 = $&sup
+op
+let ioff = i(v2)
+print ioff
+alter v3 = 0
+dc v2 0 1.1 0.01
+let iu = i(v2)*1e6
+meas dc i1 find iu at=0.35
+meas dc ia find iu at=0.25
+meas dc ib find iu at=0.45
+let rout = 0.2/(ia - ib)
+print rout
+let rel = iu/i1
+meas dc vmax when rel=0.95 fall=1
+write tb_unit.raw iu
+plot iu
+.endc
+
+.subckt unit vb on_n iout VDD
+XM1 net1 vb VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=1 mm_ok=1
+XM2 iout on_n net1 VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+.ends
+
+.end

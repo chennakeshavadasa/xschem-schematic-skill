@@ -3,6 +3,7 @@
 What a bench does stands in its code block on the sheet. Its own meas and print lines give the values (name = number). The file sim/<cell>.json says which conditions are run and which limits the values have. One row is
 kept for every condition, so that a table can always be made and a new question needs no new run. Format of the file and settled measurement: references/benches.md."""
 import concurrent.futures
+import fnmatch
 import hashlib
 import json
 import math
@@ -15,6 +16,7 @@ from .tools import Problem
 from .values import sig
 
 VALUE = re.compile(r"^\s*([@\w.\[\]():#+-]+)\s*=\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(?=\s|$)", re.M | re.I)
+DEVICE = re.compile(r"^xsch_device (\S+)\n(.*?)(?=^xsch_)", re.M | re.S)
 SHOW = re.compile(r"^\s*(plot|hardcopy|gnuplot|iplot|asciiplot|display|quit|exit)\b.*\n", re.M | re.I)
 KEYS = {"bench", "conditions", "units", "measures", "devices", "waves", "mismatch", "timeout", "note"}
 
@@ -92,7 +94,7 @@ def deck(t, kit, at, seed=None, extra=()):
 
 
 def raw(path):
-    """The last plot of an ngspice raw file: {name: list of numbers}; complex values by their size, except those that are real by themselves."""
+    """The last plot of an ngspice raw file: {name: list of numbers}; complex values by their size, except those that are real by themselves. The bit of a bus is v(t[3]) here, though the file says v("t[3]")."""
     import numpy as np
     with open(path, "rb") as f:
         b = f.read()
@@ -106,7 +108,7 @@ def raw(path):
         a = np.where(np.abs(a.imag) <= 1e-12 * np.abs(a.real), a.real, np.abs(a))
     else:
         a = np.frombuffer(b[i + 8:], dtype=np.float64, count=nv * npt).reshape(npt, nv)
-    return {n.lower(): a[:, k].tolist() for k, n in enumerate(names)}
+    return {n.lower().replace('"', ""): a[:, k].tolist() for k, n in enumerate(names)}
 
 
 def run(project, t, waves=False, timeout=300, keep=True):
@@ -126,6 +128,8 @@ def run(project, t, waves=False, timeout=300, keep=True):
                 f.write(x)
         _, out = tools.run([ng, "-b", "t.cir"], timeout, w, project.env())
         o = {"values": {k.lower(): float(v) for k, v in VALUE.findall(out)}, "waves": {}, "text": out[-3000:]}
+        for d, lines in DEVICE.findall(out):
+            o["values"].update((f"@{d}[{k}]".lower(), float(v)) for k, v in re.findall(r"^\s+(\w+)\s+([-+]?\d\S*)\s*$", lines, re.M))
         if waves:
             fs = sorted((os.path.join(w, f) for f in os.listdir(w) if f.endswith(".raw")), key=os.path.getmtime)
             if not fs:
@@ -136,6 +140,16 @@ def run(project, t, waves=False, timeout=300, keep=True):
         with open(store + f".{os.getpid()}.{id(o)}", "w") as f:
             json.dump(o, f)
         os.replace(f.name, store)
+    return o
+
+
+def asked(dev):
+    """The commands that print the inner values of these transistors. ngspice reads the first bracket of a name as the beginning of its parameter, so a device in a member of an array, x1[3].xm1, is not found by print:
+    show finds it."""
+    o = []
+    for _, _, q in dev:
+        d, want = next(iter(q.values())).rsplit("[", 1)[0].lstrip("@"), [v.rsplit("[", 1)[1].rstrip("]") for v in q.values()]
+        o += [f"echo xsch_device {d}", f"show {d} : {' '.join(want)}", "echo xsch_end"] if "[" in d else [f"print {v}" for v in q.values()]
     return o
 
 
@@ -176,7 +190,7 @@ def simulate(project, cell, jobs=None, keep=True, say=lambda s: None):
     dev = transistors(own, cell, s["devices"], kit) if s.get("devices") else []
     if dev and not any(w[0].lower() == s["devices"].lower() for w in map(netlist.tokens, netlist.subckts(t)[None][2])):
         raise Problem(f"sim/{cell}.json: 'devices' has to name the instance of {cell} in the bench; there is no {s['devices']}.")
-    ask = ["op"] + [f"print {v}" for _, _, q in dev for v in q.values()] if dev else []
+    ask = ["op", *asked(dev)] if dev else []
     limit, waves = s.get("timeout", 300), s.get("waves")
     name = lambda c: ", ".join(f"{v:g} {s['units'].get(k, '')}".strip() if isinstance(v, (int, float)) else str(v) for k, v in c.items())  # noqa: E731
     mm = s.get("mismatch")
@@ -204,7 +218,8 @@ def simulate(project, cell, jobs=None, keep=True, say=lambda s: None):
         for k, m in which.items():
             if m.get("from") == "saturation":
                 op = op or ops(o)
-                room = [d["vds"] - d["vdsat"] for d in op.values() if "vds" in d and "vdsat" in d]
+                of = [m.get("of", "*")] if isinstance(m.get("of", "*"), str) else m["of"]
+                room = [d["vds"] - d["vdsat"] for p, d in op.items() if "vds" in d and "vdsat" in d and any(fnmatch.fnmatchcase(p, w.lower()) for w in of)]
                 r[k] = min(room) * m.get("scale", 1) if room else "fails"
             else:
                 v = o["values"].get(m.get("name", k).lower())

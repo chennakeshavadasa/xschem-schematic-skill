@@ -1,0 +1,5 @@
+* unit: written by xschem from cells/unit.sch, not by hand
+.subckt unit vb on_n iout VDD
+XM1 net1 vb VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=1 mm_ok=1
+XM2 iout on_n net1 VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+.ends

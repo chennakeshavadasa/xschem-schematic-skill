@@ -12,7 +12,8 @@ SCRIPTS = os.path.join(SKILL, "scripts")
 sys.path.insert(0, SCRIPTS)
 from xsch import Problem, Project, pdk, tools  # noqa: E402
 
-EXAMPLE = os.path.join(ROOT, "examples", "ota5t")
+EXAMPLES = os.path.join(ROOT, "examples")
+EXAMPLE = os.path.join(EXAMPLES, "ota5t")
 KIT = pdk.load("ihp-sg13g2")
 
 
@@ -33,10 +34,13 @@ def needs(*programs):
 
 
 class Copy:
-    """A copy of the example in a folder of its own, for as long as the block runs."""
+    """A copy of an example in a folder of its own, for as long as the block runs."""
+    def __init__(self, example="ota5t"):
+        self.example = os.path.join(EXAMPLES, example)
+
     def __enter__(self):
         self.folder = tempfile.mkdtemp(prefix="xsch_test_")
-        shutil.copytree(EXAMPLE, self.folder, dirs_exist_ok=True, ignore=shutil.ignore_patterns("cache", "*.raw", "__pycache__", "*_window.png", "tb_ota5t.spice~"))
+        shutil.copytree(self.example, self.folder, dirs_exist_ok=True, ignore=shutil.ignore_patterns("cache", "*.raw", "__pycache__", "*_window.png", "*.spice~"))
         return self
 
     def __exit__(self, *_):

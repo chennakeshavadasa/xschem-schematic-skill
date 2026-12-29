@@ -10,6 +10,7 @@ from .tools import Problem
 from .values import value
 
 IDEAL = "rclvibefghdjqm"                                          # first letters of SPICE's own elements
+BIT = re.compile(r"<(\d+)>")
 
 
 def tokens(ln):
@@ -29,12 +30,12 @@ def logical(t):
 
 def clean(t, name, ref):
     """xschem's netlist without its comment lines (they hold paths of one machine), with a title: the first line of a SPICE file is never read as a device."""
-    t = "\n".join(ln.rstrip() for ln in t.splitlines() if not re.match(r"\*\*|\* expanding|\*\.\w+|\* noconn", ln))
+    t = "\n".join(ln.rstrip() for ln in t.splitlines() if not re.match(r"\*\*|\* expanding|\*\.\w+|\* noconn|\* tap:", ln))
     return f"* {name}: written by xschem from {ref}.sch, not by hand\n" + re.sub(r"\n{3,}", "\n\n", t).strip("\n") + "\n"
 
 
 def subckts(t):
-    """{name: (pins, parameters, [lines of its elements])}; what stands outside every block under the name None."""
+    """{name: (pins, parameters, [lines of its elements])}; what stands outside every block under the name None. Of two blocks with one name the first counts, as in ngspice. The bit of a bus written t<3> is t[3] here."""
     o, cur, top, run = {}, None, ([], {}, []), False
     for ln in logical(t):
         low = ln.lower()
@@ -43,13 +44,13 @@ def subckts(t):
         elif run:
             continue                                                  # commands, no elements
         elif low.startswith(".subckt"):
-            w = tokens(ln)
+            w = tokens(BIT.sub(r"[\1]", ln))
             cur = ([x for x in w[2:] if "=" not in x and x.lower() != "params:"], dict(x.split("=", 1) for x in w if "=" in x), [])
-            o[w[1].lower()] = cur
+            o.setdefault(w[1].lower(), cur)
         elif low.startswith(".ends"):
             cur = None
         elif ln[0].isalpha():
-            (cur or top)[2].append(ln)
+            (cur or top)[2].append(BIT.sub(r"[\1]", ln))
     o[None] = top
     return o
 

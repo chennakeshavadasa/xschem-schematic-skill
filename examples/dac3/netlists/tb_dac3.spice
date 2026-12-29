@@ -1,0 +1,74 @@
+* tb_dac3: written by xschem from tb/tb_dac3.sch, not by hand
+V1 VDD 0 'vdd'
+x1 code[2] code[1] code[0] net1 iout VDD 0 dac3
+I1 net1 0 'ib'
+V2 code[0] 0 pulse('vdd' 0 50n 100p 100p 49.9n 100n)
+V3 code[1] 0 pulse('vdd' 0 100n 100p 100p 99.9n 200n)
+V4 code[2] 0 pulse('vdd' 0 200n 100p 100p 199.9n 400n)
+R1 iout 0 5k m=1
+C1 iout 0 0.5p m=1
+
+.lib cornerMOSlv.lib mos_tt
+
+.param vdd=1.2
+.param ib=10u
+.temp 27
+.control
+save all
+op
+tran 0.2n 400n
+* the last 5 ns of every code, from 7 down to 0
+let v = vector(8)
+meas tran a7 avg v(iout) from=44n to=49n
+let v[7] = a7
+meas tran a6 avg v(iout) from=94n to=99n
+let v[6] = a6
+meas tran a5 avg v(iout) from=144n to=149n
+let v[5] = a5
+meas tran a4 avg v(iout) from=194n to=199n
+let v[4] = a4
+meas tran a3 avg v(iout) from=244n to=249n
+let v[3] = a3
+meas tran a2 avg v(iout) from=294n to=299n
+let v[2] = a2
+meas tran a1 avg v(iout) from=344n to=349n
+let v[1] = a1
+meas tran a0 avg v(iout) from=394n to=399n
+let v[0] = a0
+let vfs = v[7]
+let lsb = (v[7] - v[0])/7
+let d = v[1,7] - v[0,6]
+let ifs = vfs/5k
+let dnl = 100*vecmax(abs(d/lsb - 1))
+let dnl4 = 100*((v[4] - v[3])/lsb - 1)
+print ifs dnl dnl4
+write tb_dac3.raw "code[2]" "code[1]" "code[0]" v(iout)
+plot "code[2]"+4 "code[1]"+2 "code[0]" v(iout)
+.endc
+
+.subckt dac3 code[2] code[1] code[0] ib iout VDD VSS
+X0 ib VSS ib VDD unit
+X3[3] ib n[2] iout VDD unit
+X3[2] ib n[2] iout VDD unit
+X3[1] ib n[2] iout VDD unit
+X3[0] ib n[2] iout VDD unit
+X2[1] ib n[1] iout VDD unit
+X2[0] ib n[1] iout VDD unit
+X1 ib n[0] iout VDD unit
+X5[2] n[2] code[2] VDD VSS sg13g2_inv_2
+X5[1] n[1] code[1] VDD VSS sg13g2_inv_2
+X5[0] n[0] code[0] VDD VSS sg13g2_inv_2
+.ends
+
+.subckt unit vb on_n iout VDD
+XM1 net1 vb VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=1 mm_ok=1
+XM2 iout on_n net1 VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+.ends
+
+.subckt sg13g2_inv_2 Y A VDD VSS
+
+XM1 Y A VSS VSS sg13_lv_nmos w=1.48u l=130.00n ng=2 m=1 mm_ok=1
+XM2 Y A VDD VDD sg13_lv_pmos w=2.24u l=130.00n ng=2 m=1 mm_ok=1
+.ends
+
+.end

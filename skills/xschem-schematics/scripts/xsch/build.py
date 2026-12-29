@@ -109,13 +109,14 @@ def draw(project, P):
 
 
 def write_netlist(project, ref):
-    """Lets xschem write the netlist of a sheet, a cell as a block with its pins, and keeps it as netlists/<name>.spice."""
+    """Lets xschem write the netlist of a sheet, a cell as a block with its pins, and keeps it as netlists/<name>.spice. Returns what xschem itself finds on the sheet and on those below it: shorted nets, nets that nothing
+    drives, open nets. It says so only when it is asked."""
     name = os.path.basename(ref)
     rc = project.path("xschemrc")
     if not os.path.exists(rc):
         raise Problem(f"{project.folder} has no xschemrc. Write it: xsch.py init {project.home}")
     with tempfile.TemporaryDirectory(prefix="xsch_") as tmp:
-        tcl = f"set top_is_subckt {int(not project.is_bench(ref))}; set netlist_dir {{{tmp}}}; xschem netlist; exit"
+        tcl = f"set top_is_subckt {int(not project.is_bench(ref))}; set netlist_dir {{{tmp}}}; set say [xschem netlist -messages]; set f [open {{{tmp}/said}} w]; puts $f $say; close $f; exit"
         code, out = tools.run([tools.need("xschem"), "-x", "-q", "--rcfile", rc, "--command", tcl, ref + ".sch"], 120, project.folder, project.env())
         f = os.path.join(tmp, name + ".spice")
         bad = [ln.strip() for ln in out.splitlines() if re.search(r"rror|not found|undefined|unconnected|shorted|MISSING", ln)]
@@ -123,17 +124,25 @@ def write_netlist(project, ref):
             raise Problem(f"xschem could not write the netlist of {ref}: {'; '.join(bad[:5]) or out[-400:]}")
         with open(f) as g:
             t = g.read()
+        with open(os.path.join(tmp, "said"), errors="replace") as g:
+            said = g.read()
     if "IS MISSING" in t:
         raise Problem(f"{ref}: a symbol was not found by xschem: {'; '.join(ln for ln in t.splitlines() if 'IS MISSING' in ln)[:300]}")
     put(project.path("netlists", name + ".spice"), netlist.clean(t, name, ref))
+    out, at = [], ref
+    for ln in said.splitlines():
+        m = re.match(r"-+(/.*)\.sch\s*$", ln)
+        at = os.path.relpath(m[1], project.folder) if m else at
+        if re.match(r"\s*(Error|Warning):", ln):
+            out.append(f"{at}: xschem says {ln.strip()}")
+    return list(dict.fromkeys(out))
 
 
 def build(project, P):
-    """Sheets, netlists, sheets with the results that fit. Returns what found no room."""
+    """Sheets, netlists, sheets with the results that fit. Returns what found no room, and what xschem says about the nets."""
     draw(project, P)
-    for ref in P.sheets:
-        write_netlist(project, ref)
-    return draw(project, P)
+    said = [x for ref in P.sheets for x in write_netlist(project, ref)]
+    return draw(project, P) + list(dict.fromkeys(said))
 
 
 # ---- pictures ---------------------------------------------------------------------------------------------------------------------------------

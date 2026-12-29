@@ -1,0 +1,13 @@
+{
+  "bench": "tb_unit",
+  "conditions": {"corner": ["tt", "ss", "ff", "sf", "fs"], "vdd": [1.08, 1.2, 1.32], "temp": [-40, 27, 125]},
+  "measures": {
+    "i1": {"what": "Current at 0.35 V", "unit": "uA", "min": 9.5, "max": 10.5},
+    "rout": {"what": "Output resistance", "unit": "MOhm", "min": 1},
+    "vmax": {"what": "Largest output voltage", "unit": "V", "min": 0.5},
+    "ioff": {"what": "Current with an open switch", "unit": "nA", "scale": 1000000000.0, "max": 50},
+    "sat": {"what": "VDS - VDSsat of M1", "unit": "mV", "from": "saturation", "of": "xm1", "scale": 1000, "min": 50}
+  },
+  "devices": "x1",
+  "waves": {"vectors": ["iu"]}
+}

@@ -1,0 +1,12 @@
+{
+  "bench": "tb_dac3",
+  "conditions": {"corner": ["tt", "ss", "ff", "sf", "fs"], "vdd": [1.08, 1.2, 1.32], "temp": [-40, 27, 125]},
+  "measures": {
+    "ifs": {"what": "Full scale", "unit": "uA", "scale": 1000000.0, "min": 66, "max": 74},
+    "dnl": {"what": "Largest error of a step", "unit": "%", "max": 5},
+    "sat": {"what": "Smallest VDS - VDSsat", "unit": "mV", "from": "saturation", "of": "*.xm1", "scale": 1000, "min": 50}
+  },
+  "devices": "x1",
+  "waves": {"vectors": ["v(code[2])", "v(code[1])", "v(code[0])", "v(iout)"]},
+  "mismatch": {"runs": 100, "measures": {"dnl4": {"what": "Step 3 to 4, |mean| + 3 sigma", "unit": "%", "max": 50}}}
+}

@@ -98,6 +98,7 @@ If a limit is not met, show it in red and say so first.
 | [references/kit.md](references/kit.md) | writing a drawing program or a JSON description: every call, coordinates, examples |
 | [references/drawing.md](references/drawing.md) | how a readable sheet is laid out; every rule of the check and its repair |
 | [references/symbols.md](references/symbols.md) | block symbols: pictures, signs, names, leads |
+| [references/buses.md](references/buses.md) | a row of equal parts, a bus, a pin of several bits: names with a range, their order, one bit of a bus, what a bench writes for them |
 | [references/benches.md](references/benches.md) | benches, settled measurement, corners, mismatch, `sim/<cell>.json`, the window test |
 | [references/results.md](references/results.md) | recorded results, fingerprints, tables, when results are lost |
 | [references/review-and-layout.md](references/review-and-layout.md) | what belongs into the notes |

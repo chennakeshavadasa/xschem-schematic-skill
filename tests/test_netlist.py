@@ -1,7 +1,8 @@
 """The reader of netlists, the comparison of two circuits, and the fingerprints. Nothing has to be installed for them."""
+import os
 import unittest
 
-from common import KIT
+from common import KIT, ROOT
 from xsch import lvs, netlist, pdk
 
 AMP = """* an amplifier
@@ -98,6 +99,25 @@ class Comparison(unittest.TestCase):
         self.assertEqual(len(lvs.differences(a, b, "amp", KIT)), 1)
         self.assertEqual(lvs.differences(a, b, "amp", KIT, [("xc1", "m", 4, 5)]), [])
         self.assertIn("listed deviation that is none", lvs.differences(a, a, "amp", KIT, [("xc1", "m", 4, 5)])[0])
+
+
+class Buses(unittest.TestCase):
+    """The DAC of examples/dac3 as xschem writes it, with arrays and blocks, and as a list of sixteen transistors with the bits written t<2>."""
+    @classmethod
+    def setUpClass(cls):
+        cls.drawn, cls.hand = (open(os.path.join(ROOT, "examples", "dac3", f)) for f in ("netlists/dac3.spice", "reference/dac3.spice"))
+        cls.drawn, cls.hand = [(f.read(), f.close())[0] for f in (cls.drawn, cls.hand)]
+
+    def test_same(self):
+        self.assertEqual(lvs.differences(self.drawn, self.hand, "dac3", KIT), [])
+        self.assertEqual(netlist.ports(self.hand, "dac3")[:3], ["code[2]", "code[1]", "code[0]"])
+
+    def test_one_bit(self):
+        """One switch at another bit, two bits exchanged, one cell less: each is found."""
+        for what, t in (("another bit", self.hand.replace("Xk4 iout off<2>", "Xk4 iout off<1>")), ("exchanged", self.hand.replace("code<2> VDD", "code<9> VDD").replace("code<0> VDD", "code<2> VDD").replace("code<9> VDD", "code<0> VDD")),
+                        ("one less", "\n".join(ln for ln in self.hand.splitlines() if not ln.startswith(("Xs7", "Xk7"))))):
+            self.assertNotEqual(t, self.hand, what)
+            self.assertTrue(lvs.differences(self.drawn, t, "dac3", KIT), what)
 
 
 class Fingerprints(unittest.TestCase):

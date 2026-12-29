@@ -19,9 +19,32 @@ folder: they repair most of what stands below.
 | a device is missing in the netlist, a comment `IS MISSING !!!!` stands in its place | its symbol was not found. xschem still ends with exit code 0 | see above; `xsch.py draw` stops at such a netlist |
 | `**.subckt` and `**.ends` as comments | a sheet is written as the top of a simulation, not as a block | `set top_is_subckt 1` before `xschem netlist` for a cell, 0 for a bench |
 | the pins of `.subckt` stand in another order than on the sheet | the order is that of the pins in the **symbol file** (`B 5` lines); without a symbol that of the sheet | change the order in `symbol(pins, ...)` |
-| two nets are joined that should not be, or a supply of a block is not the one of its pin | `devices/vdd.sym` and `devices/gnd.sym` make their net global (`.GLOBAL`) unless `global=false` stands in their attributes | `s.supply()` and `s.ground()` set it |
+| two nets are joined that should not be, or a supply of a block is not the one of its pin | `devices/vdd.sym` and `devices/gnd.sym` make their net global (`.GLOBAL`) unless `global=false` stands in their attributes. A global net wins over a pin of the same name: a block with a pin VDD, used with VDDA at it, gets VDD | `s.supply()` and `s.ground()` set it (`global-net`) |
 | a wire ends beside a pin and is not joined | pins and wires join only at the same point | everything on the grid of 10 (`off-grid`, `loose-end`, `open-pin`) |
+| a net is called `net1` although it has a name | the name lies one unit beside the wire | put it on the wire (`loose-name`) |
+| a pin of the cell is not used, and another net appears in its place | two names on one net: the one that stands **first in the file** counts, a pin of the sheet too | one name for a net (`two-names`, `unused-pin`) |
+| a cell gives nothing, and ngspice warns "redefinition of .subckt" | a symbol of type `subcircuit` without a sheet: xschem adds an empty `.subckt` of its name. ngspice takes the first one, so the model in a code block works only when that block stands before it (not with `place=end`) | a model that lives in the code of a bench has a symbol of type `primitive`: `symbol(..., bench=True)` |
+| ngspice: "unknown subckt" of a cell that has a sheet | its symbol has another type than `subcircuit`: then xschem writes the line that uses it and leaves its sheet out | `type=subcircuit` (`no-sheet`) |
+| a model in the code of a bench gets the wrong nets | the nets are given by their order, and xschem writes them in the order of the pins in the symbol | the same order in the `.subckt` line of the model (`model-pins`) |
+| the code of a bench breaks off in the middle of a line | a quotation mark ends the text of the block. In the file it needs two backslashes before it, in the window's dialog one | the kit writes them |
+| a bus has fewer bits than the parts on it, or more | xschem uses the bits again or leaves them out | [buses.md](buses.md) |
 | paths of your machine in a netlist | xschem writes them as comments (`** sch_path`) | `xsch.py draw` takes them out of `netlists/` |
+
+## What is joined, and what the window shows of it
+
+| Drawn | Joined? | In the window |
+|---|---|---|
+| a wire ends on another wire | yes | a dot |
+| two wires cross | no | no dot |
+| a wire runs over a pin without ending there | yes | only the red square of the pin, no dot |
+| two wires lie over each other on one line, also by a part of it | yes | one line, no dot |
+| two pins at the same point, without a wire | yes | the squares |
+| a name exactly at the crossing of two wires | yes, all of it | no dot |
+| the same name at two places | yes | nothing |
+
+So a wire that is laid over another one, or over a pin on its way, joins two nets, and the picture does not show it. The check looks for the traces: `wire-over-wire`, `two-names`, `two-outputs`, `undriven`, `unused-pin`.
+
+xschem's own check finds a part of them. `xschem netlist` alone says nothing and ends with exit code 0; `xschem netlist -messages` gives its findings as text: "Net shorted", "undriven node", "open net". `xsch.py draw` asks for them and shows them.
 
 ## Simulate does nothing
 

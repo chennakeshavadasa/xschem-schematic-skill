@@ -8,6 +8,7 @@ from common import Copy, needs
 from xsch import check, strokes as Y, symbol
 
 CELL, SYM, BENCH, PROGRAM = "cells/ota5t.sch", "cells/ota5t.sym", "tb/tb_ota5t.sch", "programs/ota5t.py"
+DAC = "cells/dac3.sch"
 PINS = [("inp", -70, -30, "in"), ("inn", -70, 30, "in"), ("out", 70, 0, "out"), ("ib", -30, -70, "inout"), ("VDD", 0, -70, "inout"), ("VSS", 0, 70, "inout")]
 BOX = (-50, -50, 50, 50)
 MIM = "C {sg13g2_pr/cap_cmim.sym} 620 480 0 0 {name=C9 w=%s l=%s m=1}"
@@ -16,10 +17,10 @@ NMOS = "C {sg13g2_pr/sg13_lv_nmos.sym} %d %d 0 0 {name=%s w=1u l=1u ng=1 m=1}"
 PLANTS = {}
 
 
-def plant(rule):
-    """Marks a function that puts a fault for this rule into a copy of the example. A rule may have several."""
+def plant(rule, example="ota5t"):
+    """Marks a function that puts a fault for this rule into a copy of an example. A rule may have several."""
     def keep(f):
-        PLANTS.setdefault(rule, []).append(f)
+        PLANTS.setdefault(rule, []).append((f, example))
         return f
     return keep
 
@@ -33,10 +34,10 @@ def drop(e, f, pattern):
     e.change(f, line(e, f, pattern) + "\n", "")
 
 
-def other(e, pins):
-    """Puts a symbol with these pins on the bench."""
-    e.write("cells/other.sym", symbol(pins, BOX, [Y.inverter(0, 0)]))
-    e.add(BENCH, "C {cells/other.sym} 620 580 0 0 {name=x9}")
+def other(e, pins, code="", **more):
+    """Puts a symbol with these pins on the bench; code: a block of code beside it."""
+    e.write("cells/other.sym", symbol(pins, BOX, [Y.inverter(0, 0)], **more))
+    e.add(BENCH, "C {cells/other.sym} 620 580 0 0 {name=x9}", *([f'C {{devices/code_shown.sym}} 20 1300 0 0 {{name=MODEL only_toplevel=true value="{code}"}}'] if code else []))
 
 
 # ---- wires
@@ -54,6 +55,30 @@ def _(e): e.add(CELL, "N 306 306 360 306 {}")
 def _(e): e.add(CELL, *(f"C {{devices/lab_pin.sym}} {x} {y} 0 0 {{name=q{x}{y} lab=s{y}}}" for x in (610, 680) for y in (420, 450)))
 @plant("two-names")
 def _(e): e.add(CELL, "C {devices/lab_wire.sym} 600 250 0 0 {name=q1 lab=zz}")
+@plant("wire-over-wire")
+def _(e): e.add(CELL, "N 150 100 250 100 {}")                        # over a part of the supply line
+@plant("wire-over-wire")
+def _(e): e.add(CELL, "N 300 220 300 240 {}")                        # inside a longer upright one
+@plant("loose-name")
+def _(e): e.add(CELL, "C {devices/lab_wire.sym} 600 251 0 0 {name=q1 lab=out2}")
+@plant("bus-width", "dac3")
+def _(e): e.change(DAC, "lab=n[2:0]", "lab=n[1:0]")                    # three inverters on two nets
+@plant("bus-width", "dac3")
+def _(e): e.change(DAC, "lab=n[2:0]", "lab=n[3:0]")                    # and on four
+@plant("lone-port")
+def _(e): e.add(CELL, "C {devices/ipin.sym} 600 480 0 0 {name=q1 lab=spare}")
+@plant("lone-port", "dac3")
+def _(e): e.change(DAC, "lab=code[2:0]", "lab=code[3:0]")              # its last bit
+@plant("two-outputs", "dac3")
+def _(e): e.add(DAC, "C {sg13g2_inv_2.sym} 600 540 0 0 {name=X9 VDD=VDD VSS=VSS}", *(f"C {{devices/lab_pin.sym}} {x} 540 0 0 {{name=q{x} lab={n}[1]}}" for x, n in ((560, "code"), (640, "n"))))
+@plant("two-outputs", "dac3")
+def _(e): e.change(DAC, "lab=n[2:0]", "lab=n[2]")                      # the row of inverters on one net
+@plant("undriven")
+def _(e): drop(e, CELL, r"^N 200 410 280 410 ")                       # the gate line of the mirror loses its diode
+@plant("undriven")
+def _(e): e.add(CELL, NMOS % (600, 440, "M8"), "C {devices/lab_pin.sym} 580 440 0 0 {name=q1 lab=bias_n}")
+@plant("idle-net")
+def _(e): drop(e, CELL, r"^N 400 250 400 180 ")                       # the diode of the load: its drain is left with another drain
 @plant("open-pin")
 def _(e): e.add(CELL, MIM % ("5u", "5u"))
 @plant("off-grid")
@@ -106,6 +131,8 @@ def _(e): e.change(CELL, "name=M5 w=7u l=2u", "name=M5 w=7.0013u l=2u")
 def _(e): e.add(CELL, (NMOS % (600, 440, "M8")).replace("w=1u", "w=4.00759u"))
 @plant("match-frame")
 def _(e): e.change(PROGRAM, '    s.match("input pair", "M1 M2")\n', "")
+@plant("always-off")
+def _(e): e.add(CELL, NMOS % (600, 440, "M8"), "N 580 440 580 470 {}", "N 580 470 620 470 {}")
 @plant("series-transistors")
 def _(e): e.add(CELL, NMOS % (600, 440, "M8"), NMOS % (600, 520, "M9"), "N 620 470 620 490 {}", "N 580 440 580 520 {}")
 @plant("name-twice")
@@ -135,8 +162,12 @@ def _(e): e.write(SYM, symbol(PINS, BOX, [Y.inverter(0, 0), Y.path((-40, 30), (-
 def _(e): e.change(CELL, "lab=ib", "lab=bias_in")
 @plant("symbol-ports")
 def _(e): e.change(SYM, "name=ib dir=inout", "name=ib dir=in")
+@plant("symbol-ports", "dac3")
+def _(e): e.change("cells/dac3.sym", "name=code[2:0]", "name=code[1:0]")
 @plant("no-sheet")
 def _(e): other(e, [("a", -70, 0, "in"), ("y", 70, 0, "out")])
+@plant("no-sheet")
+def _(e): e.change(SYM, "type=subcircuit", "type=primitive")
 
 
 # ---- numbers
@@ -163,6 +194,8 @@ def _(e): drop(e, CELL, r"^T \{20.0 uA\} 150 ")
 def _(e): e.add(CELL, "P 21 5 300 700 306 700 306 706 300 706 300 700 {fill=full}")
 @plant("markers")
 def _(e): e.add(CELL, "A 21 300 700 4 0 360 {}")
+@plant("curve-outside")
+def _(e): e.add(CELL, "L 21 300 700 340 560 {}")
 @plant("no-table")
 def _(e): e.change(CELL, "xsch=conditions", "")
 
@@ -188,6 +221,16 @@ def _(e):
 
 
 # ---- circuit
+@plant("unused-pin")
+def _(e): e.change("netlists/ota5t.spice", ".subckt ota5t ", ".subckt ota5t spare ")
+@plant("global-net")
+def _(e): e.add(CELL, "C {devices/gnd.sym} 300 550 0 0 {name=g9 lab=VSS}")
+@plant("model-pins")
+def _(e): other(e, [("a", -70, 0, "in"), ("y", 70, 0, "out")], ".subckt other y a\nR1 a y 1k\n.ends", bench=True)
+@plant("model-pins")
+def _(e): other(e, [("d[1:0]", -70, 0, "in"), ("y", 70, 0, "out")], ".subckt other d y\nR1 d y 1k\n.ends", bench=True)
+@plant("model-pins")
+def _(e): other(e, [("a", -70, 0, "in"), ("y", 70, 0, "out")], bench=True)
 @plant("reference")
 def _(e): e.change("reference/ota5t.spice", "com  ib   vss  vss", "com  a    vss  vss")
 @plant("exception-unused")
@@ -202,20 +245,33 @@ class Rules(unittest.TestCase):
             self.assertTrue(len(v) == 2 and all(v), k)
 
     @needs()
-    def test_example_is_clean(self):
-        with Copy() as e:
-            found, n = check.check(e.project())
-            self.assertEqual([f.show() for f in found], [])
-            self.assertEqual(n, 2)
+    def test_examples_are_clean(self):
+        for example, sheets in (("ota5t", 2), ("dac3", 4)):
+            with self.subTest(example), Copy(example) as e:
+                found, n = check.check(e.project())
+                self.assertEqual([f.show() for f in found], [])
+                self.assertEqual(n, sheets)
 
     @needs()
     def test_planted(self):
         for rule, plants in PLANTS.items():
-            for k, f in enumerate(plants):
-                with self.subTest(rule=rule, fault=k), Copy() as e:
+            for k, (f, example) in enumerate(plants):
+                with self.subTest(rule=rule, fault=k), Copy(example) as e:
                     f(e)
                     found = {x.rule for x in check.check(e.project())[0]}
                     self.assertIn(rule, found)
+
+    @needs()
+    def test_nets_that_are_right(self):
+        """What the rules about nets must not report: a model in the code of a bench whose pins fit, an output that is left open with its sign, a pin of several bits on ground."""
+        with Copy() as e:
+            other(e, [("d[1:0]", -70, 0, "in"), ("y", 70, 0, "out")], ".subckt other d[1] d[0] y\nR1 d[1] y 1k\n.ends", bench=True)
+            e.add(BENCH, "C {devices/gnd.sym} 550 580 0 0 {name=q1 lab=0}", "C {devices/noconn.sym} 690 580 0 0 {name=q2}")
+            self.assertEqual({f.rule for f in check.check(e.project(), ["tb_ota5t"])[0]} & {"bus-width", "model-pins", "invented-device", "no-sheet", "open-pin", "undriven", "global-net"}, set())
+        with Copy("dac3") as e:                                       # one net at all members of an array, and a bit that is named instead of tapped
+            e.add(DAC, "C {sg13g2_inv_2.sym} 600 540 0 0 {name=X9[1:0] VDD=VDD VSS=VSS}", *(f"C {{devices/lab_pin.sym}} {x} 540 0 0 {{name=q{x} lab={n}}}" for x, n in ((560, "code[1]"), (640, "u[1:0]"))))
+            e.add(DAC, *(f"C {{devices/noconn.sym}} {x} 540 0 0 {{name=q9}}" for x in (640,)))
+            self.assertEqual({f.rule for f in check.check(e.project(), ["dac3"])[0]} & {"bus-width", "two-outputs", "undriven", "idle-net", "lone-port", "named-net"}, set())
 
     @needs()
     def test_frames(self):

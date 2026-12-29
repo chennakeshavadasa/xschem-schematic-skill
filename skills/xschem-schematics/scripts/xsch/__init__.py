@@ -6,6 +6,7 @@ A drawing program needs only this:
 
 Everything else is used through the command line, xsch.py. Nothing here knows a process: that is the job of the adapters in xsch/pdk."""
 from . import layers, strokes  # noqa: F401
+from .bus import names  # noqa: F401
 from .project import Project, current  # noqa: F401
 from .sheet import Sheet  # noqa: F401
 from .strokes import symbol  # noqa: F401

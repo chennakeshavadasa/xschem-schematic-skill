@@ -6,7 +6,7 @@ import math
 import os
 import re
 
-from . import build, lvs, netlist, records
+from . import build, bus, lvs, netlist, records
 from .geometry import Drawing, far, meet, on, overlap
 from .layers import CUR
 from .sheet import LAYOUT, REVIEW
@@ -24,7 +24,14 @@ RULES = {
     "wire-under-text": ("a wire runs under a text", "move the text or the wire"),
     "named-net": ("parts of a net are joined only by its name", "draw the wire; a name in its place is for supplies, grounds, bias lines (setting 'bias' in xsch.json) and one long run on a sheet"),
     "two-names": ("one piece of wire has two names, so two nets are joined", "take one of the names away, or separate the wires"),
+    "wire-over-wire": ("two wires lie over each other: they are one net, and the window shows a single line", "draw the line once, or move one of the two wires"),
     "open-pin": ("a pin of a device is joined with nothing", "draw its wire; an output that stays open on purpose gets s.open()"),
+    "loose-name": ("the name of a net lies on no wire and on no pin", "put it exactly on the wire: one unit beside it, and the wire has another name without any message"),
+    "bus-width": ("a net has not as many bits as the pins on it take: xschem uses its bits again from the start, or leaves the last ones out, without a message", "make the two widths equal; one net for all members of an array has a name without a range"),
+    "lone-port": ("a pin of the cell that nothing on its sheet uses", "lead its wire to a device, or take the pin away; is its name the one of the net?"),
+    "two-outputs": ("two outputs drive one net", "is a wire laid over another one, or a name used twice? What is meant so (outputs that can switch off, currents that are added) goes into ACCEPT"),
+    "undriven": ("nothing drives a net: only gates, inputs and capacitors hang on it", "look at its name and at its wire: a gate line that lost its diode has no drain on it"),
+    "idle-net": ("nothing uses a net of the cell: a single pin, or drains alone", "look for the wire or the name that is missing: the gate line of a diode, the output; an output that stays open on purpose gets s.open()"),
     "off-grid": ("a symbol or the end of a wire is not on the grid of 10", "move it to multiples of 10: beside the grid a wire can miss a pin without showing it"),
     "unnamed-pin": ("a pin of the sheet or a net name is empty", "give it a name (attribute lab)"),
     # ---- texts
@@ -42,6 +49,7 @@ RULES = {
     "size-digits": ("a width or a length has more significant digits than a process can hold", "round it: xsch.few(4.00759) is 4; the number of digits is a setting of xsch.json (digits)"),
     "match-frame": ("devices that must match do not stand in a dashed frame with a letter and a colour, or the layout notes name others", "s.match('input pair', 'M1 M2'); the matching line of the layout notes names the same devices, or says none"),
     "size-grid": ("a size is not on the kit's grid, so it cannot be laid out", "round the width of a finger and the length to the grid"),
+    "always-off": ("a transistor has its gate on its own source, so it never conducts", "lead the gate to the drain (a diode) or to its line; a device that is meant to stay off goes into ACCEPT"),
     "series-transistors": ("two transistors in series on one gate line imitate a longer one", "use one length that the kit has; if the row is wanted, list the reason in ACCEPT"),
     "name-twice": ("two devices have the same name", "give every device its own name"),
     "too-many-devices": ("more devices on one sheet than a reader can take in", "make blocks with their own sheets and symbols (setting 'devices' in xsch.json)"),
@@ -53,7 +61,8 @@ RULES = {
     "pin-name": ("a pin of a symbol does not show its name", "write the name beside its lead"),
     "step": ("a line in a symbol has a step in it", "lead the line straight, or let the two parts stand on one height"),
     "symbol-ports": ("the pins of a symbol are not those of its sheet", "make names and directions the same in both"),
-    "no-sheet": ("a cell has a symbol but no sheet, so nothing of it reaches the netlist", "draw its sheet beside the symbol, or mark a symbol that lives from the code of a bench with bench=True"),
+    "no-sheet": ("a cell has a symbol but no sheet, or a symbol whose type keeps xschem from reading the sheet, so nothing of it reaches the netlist",
+                 "draw its sheet beside the symbol (type=subcircuit), or mark a symbol that lives from the code of a bench with bench=True"),
     # ---- numbers
     "size-shown": ("a transistor does not show its W, L, fingers and units", "draw it with s.dev(): it writes them beside the symbol"),
     "gmid-shown": ("a transistor that conducts in saturation and has a recorded gm/ID does not show it", "s.gmid(m1, m2, ...)"),
@@ -64,6 +73,7 @@ RULES = {
     "total-current": ("the current of the whole cell does not stand at its supply pin", "s.current(place of the supply pin, sum of the branches, 'a')"),
     "markers": ("a plot holds markers: values over corners, temperatures or supplies have to stand in a table", "s.pvt() or s.conditions() writes the exact values; a plot is for a continuous axis"),
     "no-table": ("the values over corners, temperatures and supplies do not stand in a table", "s.pvt(x, y, w, title)"),
+    "curve-outside": ("a curve leaves the frame of its plot", "s.plot() ends it at the frame; make the range of the axis larger where the curve matters"),
     # ---- what a reviewer needs
     "box-missing": ("a part that every sheet needs is missing: a box, a heading of the notes, a line of the title", "s.notes(), s.results(), s.title(); a bench also s.code(). A heading without content says 'none'"),
     "empty-area": ("a large part of the sheet is empty", "move a box, a table or a plot there, or make the sheet smaller (setting 'empty' in xsch.json: largest share)"),
@@ -71,6 +81,9 @@ RULES = {
     "old-results": ("the recorded results do not belong to the circuit any more", "run xsch.py simulate <cell>"),
     "limit-missed": ("a recorded value is beyond its limit", "change the circuit, or change the specification with the person who set it; say it first in the report"),
     # ---- circuit
+    "unused-pin": ("a pin of the cell stands in its .subckt line and in no line of its netlist", "its net has another name there: of two names on one wire xschem takes the one that stands first in the file"),
+    "global-net": ("a sign of a supply or a ground makes its net global: it takes the net away from the pins of this name in every block", "s.supply() and s.ground() write global=false"),
+    "model-pins": ("a model in the code of a bench has other pins than its symbol, or the same in another order", "write its .subckt line with the pins in the order of the symbol: only the order counts"),
     "reference": ("the circuit is not that of its reference netlist", "repair the drawing or the reference; a wanted difference is listed in DEVIATE"),
     "exception-unused": ("an exception is listed that nothing needs", "take the entry out of ACCEPT"),
 }
@@ -123,6 +136,9 @@ class Nets:
             self.pin[id(i), pin] = r
             if i.sym.type in LABEL and i.a.get("lab"):
                 self.names.setdefault(r, set()).add(i.a["lab"].lower())
+        for i in d.inst:                                              # a tap: the net at its pin tap is one bit of the bus at its pin bus
+            if i.sym and i.sym.type == "bus_tap" and {"tap", "bus"} <= set(i.pins) and self.pin[id(i), "bus"] in self.names:
+                self.names.setdefault(self.pin[id(i), "tap"], set()).add(bus.base(min(self.names[self.pin[id(i), "bus"]])) + i.a.get("lab", "").lower())
 
     def root(self, k):
         while self.up[k] != k:
@@ -142,6 +158,18 @@ class Nets:
         """The name of the net at a pin, or the number of its piece where it has none."""
         r = self.pin[id(i), pin]
         return min(self.names[r]) if r in self.names else r
+
+    def singles(self, piece):
+        """The nets of a piece one by one: the bits of a bus. Without a name xschem gives it as many as the smallest part on it takes."""
+        if piece in self.names:
+            return bus.names(min(self.names[piece]))
+        n = min((bus.width(i.name) * bus.width(p) for i, p, _ in (self.d.pins[k - len(self.d.wires)] for k in self.members[piece] if k >= len(self.d.wires)) if i.sym.type not in QUIET), default=1)
+        return tuple(f"#{piece}[{k}]" if n > 1 else f"#{piece}" for k in range(n))
+
+    def bits(self, i, pin):
+        """[(member of the array i, its bit of the pin, the net it gets)]"""
+        nets, one = self.singles(self.pin[id(i), pin]), bus.names(pin)
+        return [(m, b, nets[(j * len(one) + k) % len(nets)]) for j, m in enumerate(bus.names(i.name)) for k, b in enumerate(one)]
 
 
 class Look:
@@ -192,8 +220,18 @@ def through(w, i, e=0.37):
     return cut(v - e) and cut(v + e)
 
 
+def over(w, v):
+    """Do two wires lie over each other along a line, by more than a point?"""
+    k = int(w[0] == w[2])                                             # 1: upright
+    return w[1 - k] == w[3 - k] == v[1 - k] == v[3 - k] and min(max(w[k], w[k + 2]), max(v[k], v[k + 2])) > max(min(w[k], w[k + 2]), min(v[k], v[k + 2]))
+
+
 def wires(s):
     d, ends, pins = s.d, s.d.ends(), {p for _, _, p in s.d.pins}
+    for n, w in enumerate(d.wires):
+        for v in d.wires[:n]:
+            if over(w, v):
+                yield "wire-over-wire", f"the wires from {at(v[:2])} to {at(v[2:])} and from {at(w[:2])} to {at(w[2:])}"
     off = lambda p: any(abs(v / 10 - round(v / 10)) > 1e-6 for v in p)  # noqa: E731
     for w in d.wires:
         if w[0] != w[2] and w[1] != w[3]:
@@ -217,6 +255,8 @@ def wires(s):
             yield "off-grid", f"{i.name} at {at((i.x, i.y))}"
         if i.sym and i.sym.type in LABEL and i.a.get("lab", "").strip() in ("", "xxx"):
             yield "unnamed-pin", f"{i.name} ({i.sym.type}) at {at((i.x, i.y))}"
+        elif i.sym and i.sym.type in LABEL and i.sym.type not in WAYS and i.pins and all(len(s.nets.members[s.nets.pin[id(i), n]]) == 1 for n in i.pins):
+            yield "loose-name", f"{i.a.get('lab')} at {at((i.x, i.y))}"
     for i in s.dev:
         for n, p in i.pins.items():
             if len(s.nets.members[s.nets.pin[id(i), n]]) == 1:
@@ -234,6 +274,50 @@ def wires(s):
             run[n] = max(min(math.dist(a, b) for a in x for b in y) for i, x in enumerate(pts) for y in pts[:i])
     for n in sorted(run, key=lambda n: (-run[n], n))[1:]:
         yield "named-net", f"{n}: {len(by[n])} parts that no wire joins"
+
+
+# ---- nets, bit by bit -------------------------------------------------------------------------------------------------------------------------
+def few_of(q, n=4):
+    """The first ones of a list, and how many more there are."""
+    q = list(dict.fromkeys(q))
+    return ", ".join(q[:n]) + (f" and {len(q) - n} more" if len(q) > n else "")
+
+
+def nets(s):
+    """What drives every net and what uses it. An array counts with each of its members, a bus with each of its bits."""
+    use, way = {}, dict(input="in", output="out")
+    for i in s.dev:
+        for p in i.pins:
+            q, piece = s.nets.bits(i, p), s.nets.pin[id(i), p]
+            have, want, wide = len(s.nets.singles(piece)), len(q), bus.width(p)
+            if have not in (want, wide) and not (have == 1 and (wide == 1 or s.rail(piece))):
+                yield "bus-width", f"{i.name}: pin {p} takes {want} nets, {few_of(s.nets.names.get(piece, ['its wire']))} has {have}: " + ("used again from the start" if have < want else "the last ones are left out")
+            kind = "gate" if i in s.mos and p == "G" else "body" if i in s.mos and p == "B" else "drain" if i in s.mos and p == "D" else "capacitor" if i.sym.type == "capacitor" else way.get(i.sym.ways[p], i.sym.ways[p])
+            for m, b, n in q:
+                use.setdefault(n, []).append((kind, f"{m}.{b}"))
+    ports, given = {}, {v.lower() for i in s.dev for k, v in i.a.items() if k != "name"}
+    for i in s.d.inst:
+        if i.sym and i.sym.type in WAYS:
+            gone = [n for n in bus.names(i.a.get("lab", "").lower()) if n not in use and n not in given]
+            ports.update((n, i) for n in bus.names(i.a.get("lab", "").lower()))
+            if gone and s.d.wires + s.dev:
+                yield "lone-port", f"{i.a.get('lab')} at {at((i.x, i.y))}" + (f": nothing uses {few_of(gone)}" if len(gone) < bus.width(i.a.get("lab", "")) else "")
+    quiet = {n for i in s.d.inst if i.sym and i.sym.type == "noconn" for p in i.pins for n in s.nets.singles(s.nets.pin[id(i), p])}
+    show = lambda n: f"{n}: " if n[0] != "#" else ""  # noqa: E731
+    for n, q in use.items():
+        kinds = [k for k, _ in q]
+        if kinds.count("out") > 1:
+            yield "two-outputs", show(n) + few_of(p for k, p in q if k == "out")
+        if n in ports or n in quiet or s.p.supply(n) or s.p.ground(n):
+            continue
+        if set(kinds) <= {"gate", "in", "body", "capacitor"} and set(kinds) & {"gate", "in"}:
+            yield "undriven", show(n) + few_of(p for _, p in q)
+        elif not s.bench and (len(q) == 1 and len(s.nets.points(next(k for k in s.nets.members if n in s.nets.singles(k)))) > 1 or len(q) > 1 and set(kinds) == {"drain"}):
+            yield "idle-net", show(n) + few_of(p for _, p in q)
+    for i in s.mos:
+        g, a, b = (s.nets.net(i, p) for p in "GSD")
+        if g == a != b:
+            yield "always-off", f"{i.name}: gate and source on {g if isinstance(g, str) else 'one net'}"
 
 
 # ---- texts --------------------------------------------------------------------------------------------------------------------------------------
@@ -270,7 +354,7 @@ def devices(s):
     known = None
     for i in s.dev:
         who, m = p.owner(i.ref), model(i)
-        if who == "own" and i.sym.type != "subcircuit":
+        if who == "own" and i.sym.type != "subcircuit" and not (s.bench and "bench=true" in i.sym.k):
             yield "invented-device", f"{i.name}: {i.ref} is a {i.sym.type or 'device'} of its own"
         if who == "xschem" and not s.bench:
             yield "ideal-in-cell", f"{i.name} ({os.path.basename(i.ref)[:-4]})"
@@ -443,11 +527,14 @@ def symbol(p, ref):
         if "bench=true" not in y.k:
             yield "no-sheet", f"there is no {ref[:-4]}.sch"
     elif os.path.exists(sheet):
-        ports = {i.a.get("lab", ""): WAYS[i.sym.type] for i in Drawing(p, sheet).inst if i.sym and i.sym.type in WAYS}
-        gone, more = sorted(set(ports) - set(y.pins)), sorted(set(y.pins) - set(ports))
+        if y.type != "subcircuit":
+            yield "no-sheet", f"its type is {y.type or 'not given'}: xschem leaves {ref[:-4]}.sch out"
+        ports = {n: WAYS[i.sym.type] for i in Drawing(p, sheet).inst if i.sym and i.sym.type in WAYS for n in bus.names(i.a.get("lab", ""))}
+        ways = {n: y.ways[k] for k in y.pins for n in bus.names(k)}
+        gone, more = sorted(set(ports) - set(ways)), sorted(set(ways) - set(ports))
         if gone or more:
             yield "symbol-ports", "; ".join(([f"only on the sheet: {', '.join(gone)}"] if gone else []) + ([f"only in the symbol: {', '.join(more)}"] if more else []))
-        other = [f"{n} ({ports[n]} on the sheet, {y.ways[n]} in the symbol)" for n in y.pins if n in ports and ports[n] != dict(input="in", output="out").get(y.ways[n], y.ways[n])]
+        other = [f"{n} ({ports[n]} on the sheet, {w} in the symbol)" for n, w in ways.items() if n in ports and ports[n] != dict(input="in", output="out").get(w, w)]
         if other:
             yield "symbol-ports", f"another direction: {', '.join(other)}"
 
@@ -455,6 +542,12 @@ def symbol(p, ref):
 # ---- numbers ----------------------------------------------------------------------------------------------------------------------------------
 AMPERE = re.compile(r"([-+]?\d+(?:\.\d+)?)\s*([TGMkmunpfa]?)A\b")
 FACTOR = {"T": 1e12, "G": 1e9, "M": 1e6, "k": 1e3, "": 1.0, **{k: UNIT[k] for k in "munpfa"}}
+
+
+def member(dev, name):
+    """The recorded values of a transistor; of an array those of its first member."""
+    n = bus.names(name.lower())[0]
+    return dev.get("x" + n) or dev.get(n) or {}
 
 
 def recorded(s):
@@ -472,16 +565,25 @@ def recorded(s):
     for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else ():
         r = f.endswith(".json") and records.load(s.p, f[:-5])
         if r:
-            take(r.get("dev", {}))
+            take([v.get("id") for v in r.get("dev", {}).values()])
             for c in r["checks"].values():
                 scale = UNIT.get(c["unit"][:1], 1.0) if len(c["unit"]) > 1 and c["unit"].endswith("A") else 1.0
                 take([v * scale for k in ("nominal", "worst", "low", "high", "mean", "sigma") if isinstance(v := c.get(k), (int, float))])
     dev = (s.record or {}).get("dev") or {}
     add = {}
     for i in s.mos:
-        v = (dev.get("x" + i.name.lower()) or dev.get(i.name.lower()) or {}).get("id")
-        for n in {s.nets.net(i, "S"), s.nets.net(i, "D")} if v else ():
-            add[n] = add.get(n, 0) + v
+        for k, m in enumerate(bus.names(i.name)):
+            v = member(dev, m).get("id")
+            for n in {s.nets.bits(i, p)[k][2] for p in "SD"} if v else ():
+                add[n] = add.get(n, 0) + v
+    t = None if s.bench or not dev else records.text(s.p, s.name)
+    if t:                                                             # what the devices inside a block or an array take from a net, for each placed symbol and for all together
+        of = {m.lower(): i.name for i in s.dev for m in bus.names(i.name)}
+        for path, m, nd, _ in netlist.flat(t, s.name, s.p.kit):
+            v = " " not in m and s.p.kit.mos(m) and (dev.get(path) or {}).get("id")
+            for n in {nd[0], nd[2]} if v else ():
+                for k in ((n,), (n, of.get(path.split(".")[0]))):
+                    add[k] = add.get(k, 0) + v
     return o + list(add.values())
 
 
@@ -497,7 +599,7 @@ def numbers(s):
         gone = [names[k] for k in ("w", "l") if a[k] not in words] + [names[k] for k in ("ng", "m") if (a[k] or "1") != "1" and a[k] not in words]
         if gone:
             yield "size-shown", f"{i.name}: {', '.join(gone)}"
-        q = dev.get("x" + i.name.lower()) or dev.get(i.name.lower()) or {}
+        q = member(dev, i.name)
         v = q.get("gmid")
         near = [x for x in s.d.texts if re.match(r"gm/ID", x.t) and x.box[0] < i.box[2] + 60 and x.box[2] > i.box[0] - 60 and i.box[1] - 10 < x.box[1] < i.box[3] + 60 and (x.box[0] >= i.x) != bool(i.flip)]
         if v and not near and q.get("vds", 1) >= q.get("vdsat", 0) and (analog or q["id"] >= 1e-7):      # a switch, or a gate at rest, was not sized by gm/ID
@@ -539,6 +641,8 @@ def numbers(s):
         n = [m for m in s.d.marks if m[2] - m[0] <= 14 and m[3] - m[1] <= 14 and meet(m, b)]
         if n:
             yield "markers", f"{len(n)} marker{'s' * (len(n) > 1)} in the plot at {at((round(b[0]), round(b[1])))}"
+        if any(overlap(ln, b, 1) > 1 and (min(ln[::2]) < b[0] - 1 or max(ln[::2]) > b[2] + 1 or min(ln[1::2]) < b[1] - 1 or max(ln[1::2]) > b[3] + 1) for ln in s.d.lines):
+            yield "curve-outside", f"the plot at {at((round(b[0]), round(b[1])))}"
 
 
 # ---- what a reviewer needs --------------------------------------------------------------------------------------------------------------------
@@ -604,6 +708,28 @@ def empty(d, step=10, room=10):
 
 
 # ---- circuit ----------------------------------------------------------------------------------------------------------------------------------
+def netted(s):
+    """What the sheet makes of the netlist: signs of supplies that make a net global, pins that nothing uses, models in the code of a bench."""
+    for i in s.d.inst:
+        if i.sym and re.search(r"\bglobal=(true|1)\b", i.sym.k + f" global={i.a.get('global')}") and i.a.get("global") != "false" and i.a.get("lab", "").lower() not in ("0", "gnd"):
+            yield "global-net", f"{i.a.get('lab')} at {at((i.x, i.y))}"
+    code = "\n".join(i.a.get("value", "") for i in s.d.inst if i.sym and i.sym.type == "netlist_commands")
+    for ref in sorted({i.ref for i in s.dev if s.p.owner(i.ref) == "own" and "bench=true" in i.sym.k}) if s.bench else ():
+        name, want = os.path.basename(ref)[:-4], [n.lower() for p in s.p.symbol(ref).pins for n in bus.names(p)]
+        have = netlist.subckts("*\n" + code).get(name.lower())
+        if not have:
+            if not re.search(r"^\s*\.(include|lib)\s+\S*" + re.escape(name), code, re.M | re.I):
+                yield "model-pins", f"{name}: the code has no line .subckt {name} {' '.join(want)}"
+        elif [p.lower() for p in have[0]] != want and (sorted(p.lower() for p in have[0]) == sorted(want) or len(have[0]) != len(want)):
+            yield "model-pins", f"{name}: the model has {' '.join(have[0])}, the symbol {' '.join(want)}"
+    b = None if s.bench or not s.program else netlist.subckts(records.text(s.p, s.name) or "*").get(s.name.lower())
+    if b:
+        words = {w.lower() for ln in b[2] for w in netlist.tokens(ln)[1:]}
+        gone = [p for p in b[0] if p.lower() not in words]
+        if gone:
+            yield "unused-pin", few_of(gone)
+
+
 def circuit(s):
     f = s.program.reference.get(s.name) if not s.bench else None
     if not f:
@@ -623,7 +749,7 @@ def circuit(s):
 def look(project, ref, program=None):
     """The findings of one sheet: (rule, text)."""
     s = Look(project, ref, program)
-    groups = (wires, texts, devices) + ((numbers, contents, circuit) if program else ())
+    groups = (wires, nets, texts, devices, netted) + ((numbers, contents, circuit) if program else ())
     for g in groups:
         yield from g(s)
     if program:

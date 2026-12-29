@@ -1,0 +1,27 @@
+* The DAC as a netlist written by hand, without the blocks of the drawing: sixteen transistors and three inverters, the bits as they stand in a netlist from a layout. The drawn one is compared with it.
+.subckt dac3 code<2> code<1> code<0> ib iout VDD VSS
+* the cell that sets the gate line
+Xs0 s0 ib VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=1
+Xk0 ib VSS s0 VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+* four cells on the bit 2
+Xs1 s1 ib VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=1
+Xk1 iout off<2> s1 VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+Xs2 s2 ib VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=1
+Xk2 iout off<2> s2 VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+Xs3 s3 ib VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=1
+Xk3 iout off<2> s3 VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+Xs4 s4 ib VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=1
+Xk4 iout off<2> s4 VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+* two cells on the bit 1
+Xs5 s5 ib VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=1
+Xk5 iout off<1> s5 VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+Xs6 s6 ib VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=1
+Xk6 iout off<1> s6 VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+* one cell on the bit 0
+Xs7 s7 ib VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=1
+Xk7 iout off<0> s7 VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+* a bit that is high closes its switches
+Xi2 off<2> code<2> VDD VSS sg13g2_inv_2
+Xi1 off<1> code<1> VDD VSS sg13g2_inv_2
+Xi0 off<0> code<0> VDD VSS sg13g2_inv_2
+.ends

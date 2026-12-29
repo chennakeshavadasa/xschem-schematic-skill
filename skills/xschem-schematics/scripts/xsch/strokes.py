@@ -186,13 +186,13 @@ def symbol(pins, box, picture=(), what="", names=None, frame=True, bench=False, 
     picture  strokes, or lists of strokes
     what     what the cell is, in a few words (an amplifier and a comparator have to show plus and minus)
     names    where the names of the instance and of the cell stand: (x, y) of the first one's middle; None: above the box
-    bench    a symbol without a sheet of its own whose text stands in the code of a bench"""
+    bench    a model without a sheet of its own, whose .subckt stands in the code of a bench: its type is primitive, so that xschem writes only the line that uses it"""
     for n, x, y, *_ in pins:
         if round(x / 10, 6) != round(x / 10) or round(y / 10, 6) != round(y / 10):
             raise Problem(f"Pin {n} at ({x:g}, {y:g}) is not on the grid of 10: wires could not reach it.")
     x1, y1, x2, y2 = box
     at = names or (x1, y1 - 26 - 12 * any(p[2] < y1 for p in pins))
     body = ([rect(*box)] if frame else []) + leads(box, pins) + flat(picture) + [label("@name", *at, 0.27, bold=True), label("@symname", at[0], at[1] + 14, 0.22)]
-    k = "type=subcircuit\nformat=\"@name @pinlist @symname\"\ntemplate=\"name=x1\"" + (f"\nwhat=\"{esc(what)}\"" if what else "") + ("\nbench=true" if bench else "") + (f"\n{more}" if more else "")
+    k = f"type={'primitive' if bench else 'subcircuit'}\nformat=\"@name @pinlist @symname\"\ntemplate=\"name=x1\"" + (f"\nwhat=\"{esc(what)}\"" if what else "") + ("\nbench=true" if bench else "") + (f"\n{more}" if more else "")
     return (HEAD + f"G {{}}\nK {{{k}}}\nV {{}}\nS {{}}\nE {{}}\n" + "\n".join(body) + "\n"
             + "".join(f"B 5 {x - 2.5:g} {y - 2.5:g} {x + 2.5:g} {y + 2.5:g} {{name={n} dir={d}}}\n" for n, x, y, d, *_ in pins))

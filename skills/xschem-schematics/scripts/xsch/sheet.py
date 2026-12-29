@@ -12,7 +12,7 @@ import fnmatch
 import math
 import re
 
-from . import texts
+from . import bus, texts
 from .layers import BAD, CUR, DEV, DOES, GOOD, GREY, GRID, LAY, MATCH, OP, REV, S1, S2, S3, S4, SIZE, SPEC, TEXT, WIRE
 from .project import current
 from .symfile import turn
@@ -22,7 +22,7 @@ from .values import eng, sig
 
 DEVS = "devices/"                                                  # xschem's own library: the same for every process
 PORT = {"in": DEVS + "ipin.sym", "out": DEVS + "opin.sym", "io": DEVS + "iopin.sym"}
-WIRE_NAME, PIN_NAME, GROUND, SUPPLY, OPEN, CODE = (DEVS + n + ".sym" for n in ("lab_wire", "lab_pin", "gnd", "vdd", "noconn", "code_shown"))
+WIRE_NAME, PIN_NAME, GROUND, SUPPLY, OPEN, CODE, TAP = (DEVS + n + ".sym" for n in ("lab_wire", "lab_pin", "gnd", "vdd", "noconn", "code_shown", "bus_tap"))
 LAYOUT = (("matching", "Matching"), ("placement", "Placement"), ("wiring", "Wiring"), ("counted", "Wire capacitance already counted"), ("shielding", "Shielding"), ("supplies", "Supplies and wells"), ("size", "Size"))
 REVIEW = (("first", "Look here first"), ("assumed", "Assumed, not shown yet"), ("changed", "Changed since the last look"), ("open", "Open"))
 
@@ -44,13 +44,29 @@ def thin(p, tol=0.12):
     return [p[k] for k in sorted(keep)]
 
 
+def cut(p, lo, hi):
+    """The pieces of a curve between two heights: it ends at the edge where it leaves them, and nothing runs along the edge."""
+    out, row = [], []
+    for (ax, ay), (bx, by) in zip(p, p[1:]):
+        k = sorted(min(max((h - ay) / (by - ay), 0.0), 1.0) for h in (lo, hi)) if ay != by else [0.0, float(lo <= ay <= hi)]
+        if k[0] < k[1]:
+            q = [(ax + (bx - ax) * v, ay + (by - ay) * v) for v in k]
+            if k[0] > 0 or not row:
+                out, row = out + [row] * bool(row), q[:1]
+            row.append(q[1])
+        if row and k[1] < 1 or k[0] == k[1]:
+            out, row = out + [row] * bool(row), []
+    return out + [row] * bool(row)
+
+
 class Inst:
-    """A symbol on a sheet. m1.D, m1["D"] are the places of its pins; its own fields end in _. pins: the program's name of a pin -> the symbol's."""
+    """A symbol on a sheet. m1.D, m1["D"] are the places of its pins; its own fields end in _. A pin that is a bus, code[2:0], is also found without its range: x1.code. pins: the program's name of a pin -> the symbol's."""
     def __init__(self, sym, ref, name, x, y, rot, flip, a, pins=None):
         self.sym_, self.ref_, self.name_, self.x_, self.y_, self.rot_, self.flip_, self.a_, self.pins_, self.low_ = sym, ref, name, x, y, rot, flip, a, pins or {}, 0
 
     def __getitem__(self, pin):
         n = self.pins_.get(pin, pin)
+        n = n if n in self.sym_.pins else next((p for p in self.sym_.pins if "[" in p and bus.base(p) == n), n)
         if n not in self.sym_.pins:
             raise Problem(f"{self.name_} ({self.ref_}) has no pin {pin}. Its pins: {', '.join([*self.pins_, *self.sym_.pins])}")
         dx, dy = turn(self.rot_, self.flip_, *self.sym_.pins[n])
@@ -83,8 +99,9 @@ class Sheet:
         return self._rec
 
     def op(self, device, what=None):
-        """The operating point of a transistor from the recorded results: {id, gm, gds, vth, vdsat, vgs, vds, gmid, ...}, or one of these numbers. None while there are no results that belong to this circuit."""
-        name = (device.name_ if isinstance(device, Inst) else device).lower()
+        """The operating point of a transistor from the recorded results: {id, gm, gds, vth, vdsat, vgs, vds, gmid, ...}, or one of these numbers. None while there are no results that belong to this circuit. A device inside a
+        block is named with its path, 'x1.xm1'; an array of blocks by one of its members, 'x1[7].xm1', and of an array of transistors the first one counts."""
+        name = bus.names((device.name_ if isinstance(device, Inst) else device).lower())[0]                  # of an array its first member
         d = ((self.record or {}).get("dev") or {}).get(name if name.startswith("x") else "x" + name)
         return d if what is None or d is None else d.get(what)
 
@@ -145,8 +162,8 @@ class Sheet:
         self.n[p] = self.n.get(p, 0) + 1
         return f"{p}{self.n[p]}"
 
-    def wire(self, *pts):
-        """One drawn wire through these points; a point may be a pin. Two neighbours share x or y, or the wire turns once: first along x, then along y."""
+    def wire(self, *pts, bus=False):
+        """One drawn wire through these points; a point may be a pin. Two neighbours share x or y, or the wire turns once: first along x, then along y. bus: a thick wire, for a net of several bits; its name says which."""
         p = [tuple(map(float, q)) for q in pts]
         full = [p[0]]
         for q in p[1:]:
@@ -154,7 +171,12 @@ class Sheet:
             if abs(a[0] - q[0]) > 1e-6 and abs(a[1] - q[1]) > 1e-6:
                 full.append((q[0], a[1]))
             full.append(q)
-        self.out += [f"N {a[0]:g} {a[1]:g} {b[0]:g} {b[1]:g} {{}}" for a, b in zip(full, full[1:]) if a != b]
+        self.out += [f"N {a[0]:g} {a[1]:g} {b[0]:g} {b[1]:g} {{{'bus=true' if bus else ''}}}" for a, b in zip(full, full[1:]) if a != b]
+
+    def tap(self, bit, x, y, rot=0, flip=0):
+        """One bit of a bus: a short slanted line from the bus at (x, y), with the number of the bit. The wire of the bit begins at its pin tap: i = s.tap(3, 200, 100); s.wire(i.tap, ...). The bus needs its name on it. A bus named t[7..0] has bits without
+        brackets: there the bit is a text, s.tap("3", ...)."""
+        return self.put(TAP, self._auto("l"), x, y, rot, flip, lab=f"[{bit}]" if isinstance(bit, int) else bit)
 
     def port(self, kind, net, x, y, below=False, flip=None):
         """A pin of the cell: 'in' (left edge), 'out' (right edge) or 'io'; the wire starts at (x, y). below: an input whose wire comes from below. flip=1: an input at the right side."""
@@ -176,10 +198,11 @@ class Sheet:
             self.wire((q[0], y), q)
 
     def net(self, name, x, y, up=False, flip=1):
-        """The name of a wire, written above it from x on (flip=0: up to x); up: beside an upright wire."""
-        i = self.put(WIRE_NAME, self._auto("n"), x, y, 0, 1 if up else flip, lab=name, **(dict(hide_texts="true") if up else {}))
-        if up:
-            self.out.append(f"T {{@lab}} {x + 5:g} {y - 7:g} 0 0 0.27 0.27 {{name={i.name_} layer={WIRE}}}")
+        """The name of a wire, written above it from x on (flip=0: up to x); up: beside an upright wire. A range, t[3:0], makes the wire a bus."""
+        wide = not up and bus.width(name) > 1                         # a thick wire: its name stands higher
+        i = self.put(WIRE_NAME, self._auto("n"), x, y, 0, 1 if up else flip, lab=name, **(dict(hide_texts="true") if up or wide else {}))
+        if up or wide:
+            self.out.append(f"T {{@lab}} {x + 5 * up:g} {y - (7 if up else 20):g} 0 {int(wide and not flip)} 0.27 0.27 {{name={i.name_} layer={WIRE}}}")
         return i
 
     def to(self, name, at, flip=1):
@@ -495,7 +518,7 @@ class Sheet:
         return px, py, (x0, y0, x1, y1)
 
     def plot(self, x, y, w, h, title, series, xlab, ylab, xr, yr, xt, yt, limits=(), xfmt="{:g}", yfmt="{:g}", size=0.22, xlog=False):
-        """Curves over a continuous axis: waveforms, sweeps. Values at corners, temperatures or supplies are no curve: they stand in a table (pvt, conditions), and there are no markers here on purpose. series: dicts x, y, layer, name,
+        """Curves over a continuous axis: waveforms, sweeps. A curve ends where it leaves the frame. Values at corners, temperatures or supplies are no curve: they stand in a table (pvt, conditions), and there are no markers here on purpose. series: dicts x, y, layer, name,
         at (place of the name, in values), dash; limits: (value, text, 'above' or 'below'). xlog: the x axis counts in powers of ten. Returns the lower edge."""
         def inside(px, py, x1, lh):
             return [(x1 - 5, py(v) - lh * 1.12 if where == "above" else py(v) + 2, n, GREY, "r") for v, n, where in limits] + [(px(s["at"][0]), py(s["at"][1]) - lh * 0.6, s["name"], s["layer"], "l") for s in series if s.get("at")]
@@ -503,10 +526,10 @@ class Sheet:
         for v, _, _ in limits:
             self.line(x0, py(v), x1, py(v), GREY, dash=5)
         for s in series:
-            pts = [(a, b) for a, b in zip(s["x"], s["y"]) if xr[0] <= a <= xr[1] and b is not None]
-            q = thin([(px(a), min(max(py(b), y0), y1)) for a, b in pts])
-            for a, b in zip(q, q[1:]):
-                self.line(*a, *b, s["layer"], s.get("dash", 0))
+            pts = [(px(a), py(b)) for a, b in zip(s["x"], s["y"]) if xr[0] <= a <= xr[1] and b is not None]
+            for q in map(thin, cut(pts, y0, y1)):
+                for a, b in zip(q, q[1:]):
+                    self.line(*a, *b, s["layer"], s.get("dash", 0))
         return y + h
 
     def histogram(self, x, y, w, h, title, values, xlab, xr, xt, bins=20, limits=(), layer=S2, size=0.22, xfmt="{:g}"):
@@ -538,10 +561,10 @@ class Sheet:
             self.text(px(v), y1 + 3, txt, size, GREY, align="c")
         for k, (name, v, top, layer) in enumerate(rows):
             b, a = y0 + dy * (k + 0.88), y0 + dy * (k + 0.16)
-            q = thin([(px(ti), b - (vi / top) * (b - a)) for ti, vi in zip(t, v) if tr[0] <= ti <= tr[1]])
             self.line(x0, b, x1, b, GRID)
-            for c, d in zip(q, q[1:]):
-                self.line(*c, *d, layer)
+            for q in map(thin, cut([(px(ti), b - (vi / top) * (b - a)) for ti, vi in zip(t, v) if tr[0] <= ti <= tr[1]], a - 0.12 * dy, b + 0.1 * dy)):
+                for c, d in zip(q, q[1:]):
+                    self.line(*c, *d, layer)
             self.text(x0 - 6, (a + b) / 2 - EM * size * 0.62, name, size, layer, True, align="r")
         if note:
             self.text(x0, y1 + 3 + EM * size * LINE, note, size, GREY)

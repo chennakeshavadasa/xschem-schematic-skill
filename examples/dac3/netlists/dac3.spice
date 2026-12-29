@@ -1,0 +1,25 @@
+* dac3: written by xschem from cells/dac3.sch, not by hand
+.subckt dac3 code[2] code[1] code[0] ib iout VDD VSS
+X0 ib VSS ib VDD unit
+X3[3] ib n[2] iout VDD unit
+X3[2] ib n[2] iout VDD unit
+X3[1] ib n[2] iout VDD unit
+X3[0] ib n[2] iout VDD unit
+X2[1] ib n[1] iout VDD unit
+X2[0] ib n[1] iout VDD unit
+X1 ib n[0] iout VDD unit
+X5[2] n[2] code[2] VDD VSS sg13g2_inv_2
+X5[1] n[1] code[1] VDD VSS sg13g2_inv_2
+X5[0] n[0] code[0] VDD VSS sg13g2_inv_2
+.ends
+
+.subckt unit vb on_n iout VDD
+XM1 net1 vb VDD VDD sg13_lv_pmos w=4.4u l=1u ng=1 m=1 mm_ok=1
+XM2 iout on_n net1 VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+.ends
+
+.subckt sg13g2_inv_2 Y A VDD VSS
+
+XM1 Y A VSS VSS sg13_lv_nmos w=1.48u l=130.00n ng=2 m=1 mm_ok=1
+XM2 Y A VDD VDD sg13_lv_pmos w=2.24u l=130.00n ng=2 m=1 mm_ok=1
+.ends
