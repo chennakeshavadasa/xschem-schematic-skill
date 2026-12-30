@@ -4,7 +4,7 @@ description: Draw, check, simulate and document transistor-level and gate-level 
 license: Apache-2.0
 compatibility: Linux, Python 3.9 or later with numpy and Pillow, xschem (tested with 3.4.7), ngspice (tested with 47), an open process kit; Xvfb for pictures and xterm for the window test. Run "xsch.py doctor" to see what is missing.
 metadata:
-  version: "1.0"
+  version: "1.2"
 ---
 
 # Schematics in xschem, drawn by programs
@@ -100,6 +100,7 @@ If a limit is not met, show it in red and say so first.
 | [references/symbols.md](references/symbols.md) | block symbols: pictures, signs, names, leads |
 | [references/buses.md](references/buses.md) | a row of equal parts, a bus, a pin of several bits: names with a range, their order, one bit of a bus, what a bench writes for them |
 | [references/benches.md](references/benches.md) | benches, settled measurement, corners, mismatch, `sim/<cell>.json`, the window test |
+| [references/long-runs.md](references/long-runs.md) | values that look right and are not, runs that do not start, that take hours, that measure time; starting up |
 | [references/results.md](references/results.md) | recorded results, fingerprints, tables, when results are lost |
 | [references/review-and-layout.md](references/review-and-layout.md) | what belongs into the notes |
 | [references/mixed-signal.md](references/mixed-signal.md) | simulating a complete chip with logic without making it look better or worse than it is |

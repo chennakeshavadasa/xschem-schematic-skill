@@ -9,7 +9,7 @@ transistors. The numbers on this page were measured with ngspice 47 and the IHP 
 |---|---|---|
 | transistors | gates of the kit's library, `s.gate("nand2", "x3", x, y, "VDD", "VSS")`: xschem writes their transistors out from the kit's own sheets | whatever is fast or loads an analog node: the first dividers, phase detector, clock path, level shifters, the start of the chip |
 | event models of ngspice (XSPICE) | `d_inverter`, `d_nand`, `d_dff`, ... between two bridges | slow logic that only sets switches, long simulations |
-| Verilog beside ngspice (`d_cosim`) | the source code of the logic, compiled with Verilator or Icarus Verilog | large state machines that were verified by themselves. Written from ngspice's manual; not run for this skill. Icarus has to be built with its library `libvvp`, which the package of Ubuntu 24.04 does not have |
+| Verilog beside ngspice (`d_cosim`) | the source code of the logic, compiled with Verilator or Icarus Verilog | large state machines that were verified by themselves; the final netlist of gates as well. Icarus has to be built with its library `libvvp`, which the package of Ubuntu 24.04 does not have. See below |
 
 Mixed is normal: transistors where it is fast, models behind them. Large logic is verified in its own simulator first; here only what passes between logic and analog is in question.
 
@@ -43,6 +43,31 @@ Cin clk 0 2.8f
 
 **Always write the bridges yourself.** Where a logic model meets an analog node without one, ngspice puts one in: for logic of 3.3 V with its threshold at 1.65 V. In a circuit of 1.2 V such an input never switches, and the output swings to
 3.3 V. (`.param vcc=1.2` changes that value.)
+
+## Verilog beside ngspice
+
+```spice
+A1 [clk rst] [dclk drst] adc
+.model adc adc_bridge(in_low='vdd/2' in_high='vdd/2')
+A2 [dclk drst] [d1 d0] null dut
+.model dut d_cosim simulation="ivlng" sim_args=["cnt"] delay=1p
+A3 [d1 d0] [q1 q0] dac
+.model dac dac_bridge(out_low=0 out_high='vdd')
+```
+
+`iverilog -g2012 -o cnt -s cnt cnt.v` makes the file `cnt` that stands in `sim_args`; it lies in the folder where ngspice runs. The inputs stand in the order of the module's ports, then the outputs; a bus `[1:0]` begins with its highest bit.
+The library `libvvp` has to be found (`LD_LIBRARY_PATH`).
+
+Three things fail **without a message**; all outputs then stay at 0 V:
+
+- **No `` `timescale`` in the Verilog file.** Its unit of time is then a second, and the counter never moves within nanoseconds.
+- **An asynchronous reset that is active from the start.** `always @(posedge clk or negedge rst_n)` needs an edge, and a reset that is low from time zero gives none: the registers stay unknown, and the bridge shows unknown as 0 V. Begin
+  with the reset inactive for a moment, or let a clock edge see it.
+- **Unknown bits in general.** 0 V at an output can mean "0" or "unknown". Write one line with `$monitor` in the Verilog file for the first run.
+
+ngspice sets `trtol` to 1 as soon as one digital part is in the circuit ("Reducing trtol to 1"). A comparison without the logic needs `.options trtol=1`, or it is run less finely.
+
+With the whole chip together: the logic as its final gates, the block in question as transistors, others as models only with numbers from their own recorded results at the same corner; the sheet of the bench says which.
 
 ## Which way each simplification errs
 

@@ -142,7 +142,7 @@ class Server:
         ok = lambda r: dict(jsonrpc="2.0", id=i, result=r)  # noqa: E731
         if what == "initialize":
             v = p.get("protocolVersion")
-            return ok(dict(protocolVersion=v if v in VERSIONS else VERSIONS[0], capabilities=dict(tools={}), serverInfo=dict(name="xschem-schematics", title="Schematics in xschem", version="1.0"), instructions=INSTRUCTIONS.replace("\n", " ")))
+            return ok(dict(protocolVersion=v if v in VERSIONS else VERSIONS[0], capabilities=dict(tools={}), serverInfo=dict(name="xschem-schematics", title="Schematics in xschem", version="1.2"), instructions=INSTRUCTIONS.replace("\n", " ")))
         if what == "ping":
             return ok({})
         if what == "tools/list":
