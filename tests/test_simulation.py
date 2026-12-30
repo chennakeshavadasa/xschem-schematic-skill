@@ -135,6 +135,11 @@ meas tran two find v(q1) at=25n
         import cosim_edge
         self.assertEqual(cosim_edge.seen(-0.2, ic=icarus()), 100)
         self.assertIn(cosim_edge.seen(0.1, ic=icarus()), (0, 100))
+        if cosim_edge.seen(0.1, ic=icarus()) == 100:                       # the repaired version: nothing else may be lost either
+            self.assertEqual(cosim_edge.seen(0.0, ic=icarus()), 100)
+            made, lost, late = cosim_edge.seen_random(1, ic=icarus())
+            self.assertEqual((made, lost), (1500, []))
+            self.assertLess(late, 60)
 
     def test_without_timescale(self):
         self.assertEqual(self.count(self.MOMENT, ""), (0, 0))

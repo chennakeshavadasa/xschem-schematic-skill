@@ -16,7 +16,7 @@
  
              /* Any remaining input events are in an alternate future. */
  
-@@ -339,13 +341,30 @@
+@@ -339,13 +341,29 @@
      return 0;
  }
  
@@ -42,30 +42,59 @@
  static void run(struct instance *ip, ARGS)
  {
      struct pend_in  *rp;
-     double           sim_started;
+-    double           sim_started;
 -    int              i;
 +    int              i, last;
  
      if (ip->q_index < 0) {
          /* No queued input, advance to current TIME. */
-@@ -362,6 +381,7 @@
+@@ -361,29 +379,26 @@
+     /* Scan the queue. */
  
      DBG("%.16g: Running Q with %d entries", TIME, ip->q_index + 1);
-     sim_started = ip->info.vtime;
+-    sim_started = ip->info.vtime;
 +    last = ip->q_index;
  
      for (i = 0; i <= ip->q_index; ++i) {
          rp = ip->q + i;
-@@ -382,7 +402,7 @@
-         ip->info.vtime = rp->when;
-         if ((ip->info.method == Normal || ip->info.method == Both) &&
-             advance(ip, XSPICE_ARG)) {
+-        if (rp->when <= sim_started) {
+-            /* Not expected.  */
+ 
+-            cm_message_printf("Warning simulated event is in the past:\n"
+-                              "XSPICE %.16g\n"
+-                              "Event  %.16g\n"
+-                              "Cosim  %.16g",
+-                              TIME, rp->when, ip->info.vtime);
+-            cm_message_printf("i=%d index=%d", i, ip->q_index);
+-            continue;
+-        }
+-
+-        /* Step the simulation forward to the input event time. */
+-
+-        ip->info.vtime = rp->when;
+-        if ((ip->info.method == Normal || ip->info.method == Both) &&
+-            advance(ip, XSPICE_ARG)) {
 -            ip->q_index = -1;
-+            keep_early(ip, i, last);
-             return;
+-            return;
++        /* Step the simulation forward to the input event time.
++         * The simulation is there already when an input kept by
++         * keep_early() is due at the very time of the output that truncated
++         * the step, or a rounding error before it.  Such an input was dropped
++         * as an event of the past; now it is passed on at once.  No input is
++         * ever dropped.
++         */
++
++        if (rp->when > ip->info.vtime) {
++            ip->info.vtime = rp->when;
++            if ((ip->info.method == Normal || ip->info.method == Both) &&
++                advance(ip, XSPICE_ARG)) {
++                keep_early(ip, i, last);
++                return;
++            }
          }
  
-@@ -401,7 +421,7 @@
+         /* Pass input change to simulation. */
+@@ -401,7 +416,7 @@
  
          if ((ip->info.method == After_input || ip->info.method == Both) &&
              advance(ip, XSPICE_ARG)) {

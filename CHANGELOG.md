@@ -4,7 +4,8 @@
 
 - The check wants a picture in every symbol: a word or a single short stroke in a box counts as empty.
 - Verilog beside ngspice: an output that is 1 from the start may never reach the analog side (tested).
-- Verilog beside ngspice: ngspice 47 loses a clock edge that comes right after an output of the logic, without a message. `cosim_edge.py` shows it, `ngspice_cosim_edge.patch` repairs it.
+- Verilog beside ngspice: ngspice 47 loses a clock edge that comes at the instant of an output of the logic or right after it, without a message. `cosim_edge.py` shows it and tries 4500 random edges, `ngspice_cosim_edge.patch` repairs it (second form; the first one missed the same instant).
+- Three traps more: a repair that covers only the case that was found, kept results of an older simulator, a flip-flop that the solver turns over.
 - Three more values that look right and are not: a trim code one too low, a bias core that stands without current, a test that ran nothing.
 - Mixed runs: four more traps (trim codes at time 0, an old copy of a block in the top's netlist, a watchdog on a busy machine, `method=trap` with a ring), and why every block's own values have to be read again when the blocks are joined.
 
