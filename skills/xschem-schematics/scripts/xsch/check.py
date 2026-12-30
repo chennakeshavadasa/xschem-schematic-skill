@@ -551,6 +551,14 @@ def symbol(p, ref):
     clocks = [n for n, r in want.items() if "clock" in r and n in inner]
     if len(drawn) + len(shapes) - len(clocks) <= 0:
         yield "empty-symbol", "only a box with its pins"
+    elif out is not None:
+        # a word or one short stroke in a box is no picture either: all strokes inside, against the diagonal of the box
+        round_ = lambda f: [(float(a), float(b)) for a, b in zip(f[2:2 + 2 * int(f[1]):2], f[3:3 + 2 * int(f[1]):2])]  # noqa: E731
+        ink = sum(math.dist(ln[:2], ln[2:]) for ln in drawn)
+        for g in shapes:
+            ink += 2 * math.pi * g[2] if len(g) == 3 and not isinstance(g[0], str) else 2 * (g[2] - g[0] + g[3] - g[1]) if len(g) == 4 and not isinstance(g[0], str) else sum(math.dist(*z) for z in zip(round_(g), round_(g)[1:]))
+        if ink < 0.3 * math.dist(out[:2], out[2:]):
+            yield "empty-symbol", f"its strokes together are {ink:.0f} long in a box with a diagonal of {math.dist(out[:2], out[2:]):.0f}: a word or a single stroke says nothing of the circuit"
     for row in [*chains([ln for ln in lines if ln not in signs]), *([(float(a), float(b)) for a, b in zip(f[2:2 + 2 * int(f[1]):2], f[3:3 + 2 * int(f[1]):2])] for k, f in raw if k == "P" and int(f[1]) == 4)]:
         if row[0] != row[-1] and stepped(row):
             yield "step", f"the line from {at(row[0])} to {at(row[-1])}"

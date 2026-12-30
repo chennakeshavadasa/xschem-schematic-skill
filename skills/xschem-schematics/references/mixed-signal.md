@@ -94,6 +94,10 @@ Found in long runs of a mixed-signal circuit of some thousand transistors beside
 | the solver crawls for minutes | steps of picoseconds were forced while the logic switches a gain or a threshold | force fine steps only round the edges that are measured (a breakpoint source, or a small maximum step in a window) |
 | the run hangs for ever at the start | a port of the logic with more than 32 bits | one port for each line |
 | the analog part starts dead | every output of the logic is 0 at time 0, also those that rest high | hold such lines from the bench until the logic is awake |
+| the bias is wrong at first and creeps back over tens of microseconds | the same for lines that never change: a trim code is 0 at time 0, and the operating point is computed with it | each such line comes from its number for the first nanoseconds, then from the logic. Let the program compare a bias level at time 0 with the same level at the end, and refuse the run when they differ |
+| the run judges an old version of a block | the netlist of the top carries a copy of every cell; the cell was drawn again, the top was not | before a long run compare each cell in the top's netlist with the cell's own |
+| a good run is stopped as "crawling" | the watchdog counts the clock on the wall, and the machine is busy | count the processor time that the simulator has had |
+| a calibration comes out wrong while everything beside it is right (practice) | `method=trap` with a free-running ring in the circuit: its trapezoidal ringing moves the period | `method=gear`; compare the period once with both |
 | a ring or an oscillator runs 10 % too fast | the wires inside the blocks are missing though the bench of the block had them | carry the counted wire capacitance of every block into the joined run |
 
 Not every block has to be transistors in every run. A block that rests is represented by a stand-in: it draws its recorded current, loads its lines with its real input capacitance, and drives its outputs to the levels it has at rest.
@@ -104,4 +108,7 @@ Each stand-in is compared once with its transistors, and a table on the bench sa
 1. Replace one modelled block by its transistors for a few clock periods, at the slowest corner, and compare edges and currents.
 2. Start from zero: supply ramp, bias, reset, enable, in the order of the real chip. No start values set by hand.
 3. Look at the step: ten points or more on the fastest edge between logic and analog. Halve it once.
-4. Say on the sheet under `assumed` what is a model and with which values: "Divider stages 3 to 7 are event models with 190 ps, 2.8 fF at each clock input and no supply current."
+4. Look at every block's own values again inside the joined circuit: voltage left at each transistor, levels, thresholds. A bench holds a level with a source or leaves it unloaded; in the chip a neighbour hangs on it. The two halves of a
+   converter, one that gives current and one that takes it, never match, and some ten nanoamperes of difference into a level with a resistance of megaohms are tens of millivolts, which the amplifier on the same level then lacks. Neither bench
+   can show it.
+5. Say on the sheet under `assumed` what is a model and with which values: "Divider stages 3 to 7 are event models with 190 ps, 2.8 fF at each clock input and no supply current."

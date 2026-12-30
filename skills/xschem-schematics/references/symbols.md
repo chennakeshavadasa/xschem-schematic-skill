@@ -1,6 +1,8 @@
 # Block symbols
 
 The symbol of a cell of your own is a small picture of the circuit inside, so that a sheet with ten blocks still reads like a circuit. An empty box with pins says nothing.
+A word in it ("DAC", "logic") says no more than the cell's name, and one short stroke neither: the check adds up all strokes inside the outline and wants 0.3 of its diagonal. Draw what the block does to its input: a staircase for a converter, a
+hysteresis loop for a Schmitt trigger, a switch with its contacts for a multiplexer, two edges a little apart for a delay, a pair of transistors for an amplifier's stage.
 
 ## The call
 

@@ -1,5 +1,10 @@
 # Changes
 
+## 1.4
+
+- The check wants a picture in every symbol: a word or a single short stroke in a box counts as empty.
+- Mixed runs: four more traps (trim codes at time 0, an old copy of a block in the top's netlist, a watchdog on a busy machine, `method=trap` with a ring), and why every block's own values have to be read again when the blocks are joined.
+
 ## 1.3
 
 - Every sheet has its history: when it was changed, by whom, and what was done, in a box under the title and in `history/`. `draw -m "what was done" --by "who"` writes it, and so does the new button "Check and save" in the window of xschem.

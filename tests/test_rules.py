@@ -148,6 +148,8 @@ def _(e): e.add("xschemrc", 'set dark_colors "#000000 #ffffff"')
 # ---- symbols
 @plant("empty-symbol")
 def _(e): e.write(SYM, symbol(PINS, BOX, what="block"))
+@plant("empty-symbol")
+def _(e): e.write(SYM, symbol(PINS, BOX, [Y.line(-6, 20, 6, 20)], "block"))
 @plant("sign-missing")
 def _(e): e.write(SYM, symbol([(*p, "plain") if p[3] == "in" else p for p in PINS], BOX, [Y.amplifier(0, 0, 30, 30)], "amplifier"))
 @plant("sign-missing")
