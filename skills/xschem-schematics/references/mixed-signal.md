@@ -63,7 +63,7 @@ Four things fail **without a message**; the outputs then stay at 0 V:
 - **No `` `timescale`` in the Verilog file.** Its unit of time is then a second, and the counter never moves within nanoseconds.
 - **An asynchronous reset that is active from the start.** `always @(posedge clk or negedge rst_n)` needs an edge, and a reset that is low from time zero gives none: the registers stay unknown, and the bridge shows unknown as 0 V. Begin
   with the reset inactive for a moment, or let a clock edge see it.
-- **An output that is 1 from the start and never changes.** If its value comes from a variable with a value in its declaration (`reg r = 1; assign q = r;`), ngspice never hears of it. Give every output of the wrapper a delay (`assign #1 q = r;`),
+- **An output that is 1 from the start and never changes.** If its value comes from a variable with a value in its declaration (`reg r = 1; assign q = r;`), ngspice may never hear of it (it depends on the set-up: the same small test gave 0 V one day and the right level another). Give every output of the wrapper a delay (`assign #1 q = r;`),
   and let the program compare each static line, a trim code for instance, with the number that the logic was given.
 - **Unknown bits in general.** 0 V at an output can mean "0" or "unknown". Write one line with `$monitor` in the Verilog file for the first run.
 
@@ -100,6 +100,7 @@ Found in long runs of a mixed-signal circuit of some thousand transistors beside
 | the run judges an old version of a block | the netlist of the top carries a copy of every cell; the cell was drawn again, the top was not | before a long run compare each cell in the top's netlist with the cell's own |
 | a good run is stopped as "crawling" | the watchdog counts the clock on the wall, and the machine is busy | count the processor time that the simulator has had |
 | a calibration comes out wrong while everything beside it is right (practice) | `method=trap` with a free-running ring in the circuit: its trapezoidal ringing moves the period | `method=gear`; compare the period once with both |
+| a counter is short by one now and then, a word is wrong though every wave of the circuit is right | `d_cosim` of ngspice 47 loses an edge of the circuit that is handed over less than a third of its `delay` after an output of the logic. No message. In a long run with a ring that was about one edge in 200 | `scripts/cosim_edge.py` provokes it (100 of 100 edges lost, none with the repair); `scripts/ngspice_cosim_edge.patch` repairs it. Before you look for a fault in the circuit, count the edges in the waves and those the logic saw (a counter with `$display` in the wrapper) |
 | a ring or an oscillator runs 10 % too fast | the wires inside the blocks are missing though the bench of the block had them | carry the counted wire capacitance of every block into the joined run |
 
 Not every block has to be transistors in every run. A block that rests is represented by a stand-in: it draws its recorded current, loads its lines with its real input capacitance, and drives its outputs to the levels it has at rest.

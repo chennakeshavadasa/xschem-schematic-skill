@@ -1,0 +1,76 @@
+--- a/src/xspice/icm/digital/d_cosim/cfunc.mod
++++ b/src/xspice/icm/digital/d_cosim/cfunc.mod
+@@ -81,6 +81,7 @@
+     Digital_t      *out_vals;    // The new output values.
+     double          last_step;   // Time of previous accepted step.
+     double          extra;       // Margin to extend timestep.
++    double          cut;         // end of the last truncated timestep.
+     void           *so_handle;   // dlopen() handle to the simulation binary.
+ };
+ 
+@@ -329,6 +330,7 @@
+                     when += delta;
+                 } while (cm_analog_set_temp_bkpt(when));
+             }
++            ip->cut = when;
+ 
+             /* Any remaining input events are in an alternate future. */
+ 
+@@ -339,13 +341,30 @@
+     return 0;
+ }
+ 
++/* The timestep was truncated to ip->cut while the queue was at entry i.
++ * Later inputs are in an alternate future and will be reported again, but
++ * those at or before ip->cut are not backed out by the event solver: nobody
++ * calls again for them.  They were lost here; now they wait in the queue.
++ */
++
++static void keep_early(struct instance *ip, int i, int last)
++{
++    int n = 0;
++
++    for (; i <= last; ++i) {
++        if (ip->q[i].when <= ip->cut)
++            ip->q[n++] = ip->q[i];
++    }
++    ip->q_index = n - 1;
++}
++
+ /* Called from the main function to run the co-simulation. */
+ 
+ static void run(struct instance *ip, ARGS)
+ {
+     struct pend_in  *rp;
+     double           sim_started;
+-    int              i;
++    int              i, last;
+ 
+     if (ip->q_index < 0) {
+         /* No queued input, advance to current TIME. */
+@@ -362,6 +381,7 @@
+ 
+     DBG("%.16g: Running Q with %d entries", TIME, ip->q_index + 1);
+     sim_started = ip->info.vtime;
++    last = ip->q_index;
+ 
+     for (i = 0; i <= ip->q_index; ++i) {
+         rp = ip->q + i;
+@@ -382,7 +402,7 @@
+         ip->info.vtime = rp->when;
+         if ((ip->info.method == Normal || ip->info.method == Both) &&
+             advance(ip, XSPICE_ARG)) {
+-            ip->q_index = -1;
++            keep_early(ip, i, last);
+             return;
+         }
+ 
+@@ -401,7 +421,7 @@
+ 
+         if ((ip->info.method == After_input || ip->info.method == Both) &&
+             advance(ip, XSPICE_ARG)) {
+-            ip->q_index = -1;
++            keep_early(ip, i + 1, last);
+             return;
+         }
+     }

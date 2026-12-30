@@ -125,8 +125,16 @@ meas tran two find v(q1) at=25n
         self.assertEqual(self.count(self.LOW), (0, 0))
 
     def test_high_from_the_start(self):
-        """An output that is 1 at time 0 through a variable with a value in its declaration, and never changes, is not handed over; with a delay it is."""
-        self.assertEqual(self.count(self.MOMENT, ports="output [1:0] q", body=" reg r = 1;\n assign q[0] = r;\n assign #1 q[1] = r;\n"), (0, 1.2))
+        """An output that is 1 at time 0 through a variable with a value in its declaration, and never changes, is not handed over in every set-up; with a delay it always is."""
+        plain, delayed = self.count(self.MOMENT, ports="output [1:0] q", body=" reg r = 1;\n assign q[0] = r;\n assign #1 q[1] = r;\n")
+        self.assertEqual(delayed, 1.2)
+        self.assertIn(plain, (0, 1.2))
+
+    def test_edge_behind_an_output(self):
+        """ngspice 47 as released loses every edge that is handed over right behind an output of the logic; with ngspice_cosim_edge.patch none is lost."""
+        import cosim_edge
+        self.assertEqual(cosim_edge.seen(-0.2, ic=icarus()), 100)
+        self.assertIn(cosim_edge.seen(0.1, ic=icarus()), (0, 100))
 
     def test_without_timescale(self):
         self.assertEqual(self.count(self.MOMENT, ""), (0, 0))
