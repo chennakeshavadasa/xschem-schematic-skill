@@ -29,9 +29,9 @@ SIDE = 1600                                                             # dots o
 INSTRUCTIONS = """Draws, checks, simulates and documents transistor-level and gate-level schematics in xschem with open process kits. Read the page SKILL with xsch_guide before the first drawing and follow its order of the work; where it says
 '$X check', use the tool xsch_check. 'project' is the full path of a project's folder; xsch_init makes one. A sheet is described by a program (programs/<cell>.py) or in JSON (programs/<cell>.json, page kit): write the file with your own
 tools, or with xsch_save if you have none. Look at the picture of every sheet you draw (xsch_picture). Report what the tools returned, limits that are missed first."""
-READS = {"doctor", "kinds", "symbols", "symbol", "rules", "netlist", "compare", "fingerprint", "table", "guide", "read"}     # these run no program of the project and change nothing
+READS = {"doctor", "kinds", "symbols", "symbol", "rules", "netlist", "compare", "fingerprint", "table", "history", "curves", "guide", "read"}     # these run no program of the project and change nothing
 MORE = {
-    "init": "Existing files are kept.", "draw": "Needs a drawing program in programs/. Afterwards look at the sheets with xsch_picture and run xsch_check.",
+    "init": "Existing files are kept.", "draw": "Needs a drawing program in programs/. Afterwards look at the sheets with xsch_picture and run xsch_check. Say with 'message' what was done, and with 'by' who did it.",
     "check": "One line for each fault: where, what, [rule].", "simulate": "Needs sim/<cell>.json (page benches). Can take minutes. Gives nominal and worst value of every quantity; a line that begins with ! misses its limit.",
     "picture": "Draws what is old and returns the picture; with 'part' a detail in full sharpness.", "window": "Returns a photograph of the screen with ngspice's plot.",
 }
@@ -57,12 +57,12 @@ def schema(sub):
     p, must = {}, []
     for a in shown(sub):
         t = {"type": "boolean"} if a.nargs == 0 else {"type": {int: "integer", float: "number"}.get(a.type, "string")}
-        if a.nargs == "*":
-            t = {"type": "array", "items": t}
+        if a.nargs in ("*", "+"):
+            t = {"type": "array", "items": t, **({"minItems": 1} if a.nargs == "+" else {})}
         elif isinstance(a.nargs, int) and a.nargs:
             t = {"type": "array", "items": t, "minItems": a.nargs, "maxItems": a.nargs}
         p[a.dest] = {**t, **({"description": a.help} if a.help else {}), **({"default": a.default} if a.default not in (None, False, "", []) else {})}
-        if not a.option_strings and a.nargs is None:
+        if not a.option_strings and a.nargs in (None, "+"):
             must.append(a.dest)
     return p, must
 
@@ -142,7 +142,7 @@ class Server:
         ok = lambda r: dict(jsonrpc="2.0", id=i, result=r)  # noqa: E731
         if what == "initialize":
             v = p.get("protocolVersion")
-            return ok(dict(protocolVersion=v if v in VERSIONS else VERSIONS[0], capabilities=dict(tools={}), serverInfo=dict(name="xschem-schematics", title="Schematics in xschem", version="1.2"), instructions=INSTRUCTIONS.replace("\n", " ")))
+            return ok(dict(protocolVersion=v if v in VERSIONS else VERSIONS[0], capabilities=dict(tools={}), serverInfo=dict(name="xschem-schematics", title="Schematics in xschem", version="1.3"), instructions=INSTRUCTIONS.replace("\n", " ")))
         if what == "ping":
             return ok({})
         if what == "tools/list":

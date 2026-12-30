@@ -4,7 +4,7 @@ description: Draw, check, simulate and document transistor-level and gate-level 
 license: Apache-2.0
 compatibility: Linux, Python 3.9 or later with numpy and Pillow, xschem (tested with 3.4.7), ngspice (tested with 47), an open process kit; Xvfb for pictures and xterm for the window test. Run "xsch.py doctor" to see what is missing.
 metadata:
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Schematics in xschem, drawn by programs

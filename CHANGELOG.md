@@ -1,5 +1,16 @@
 # Changes
 
+## 1.3
+
+- Every sheet has its history: when it was changed, by whom, and what was done, in a box under the title and in `history/`. `draw -m "what was done" --by "who"` writes it, and so does the new button "Check and save" in the window of xschem.
+- A viewer in the window of xschem for the values of a plot: a cursor, two marks with their difference, zoom; it opens a raw file of 1 GB in seconds (`curves`).
+- Plots have a grid, their curves carry their highest, lowest and last value, and notes mark what a reviewer looks for: a delay, a width, a peak, the place where a gain is 1. The program measures them on the recorded curve and compares them with
+  the table.
+- The two connections of a latch may be drawn as an X (`s.cross`, `s.latch`); the check looks into the circuit whether there is a latch.
+- `carry` takes results over to a cell that has only got a new pin, and proves it.
+- Layout notes speak from both sides: what the circuit needs and by how much it breaks otherwise, and what the layout draws; currents, and when the layout is done.
+- Repaired: a program that was changed twice within one second was drawn as it was before the second change.
+
 ## 1.2
 
 - New page [`long-runs.md`](skills/xschem-schematics/references/long-runs.md): values that look right and are not, runs that do not start, that take hours, that measure time; starting up.

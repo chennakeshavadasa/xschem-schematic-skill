@@ -13,4 +13,4 @@ from .strokes import symbol  # noqa: F401
 from .tools import Problem  # noqa: F401
 from .values import few  # noqa: F401
 
-__version__ = "1.2"
+__version__ = "1.3"

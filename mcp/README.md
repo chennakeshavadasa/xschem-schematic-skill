@@ -69,6 +69,8 @@ Then ask: "Use the xschem tools: make a project in ~/chip and draw an inverter w
 | `xsch_simulate`, `xsch_table` | every condition of a cell; the recorded values |
 | `xsch_window` | the test with the two buttons of the real window; sends the photograph |
 | `xsch_netlist`, `xsch_compare`, `xsch_fingerprint`, `xsch_current` | netlists, comparison, marks, is everything of today |
+| `xsch_history`, `xsch_stamp`, `xsch_carry` | when a sheet was changed, by whom and why; a line for a sheet that was saved by hand; results that stay when only a pin is new |
+| `xsch_curves` | the signals of a raw file of any size, or some of them made small |
 | `xsch_read`, `xsch_save` | text files of a project, for clients without file tools of their own. `xsch_save` writes only `programs/<name>.json`, `sim/<cell>.json` and `reference/<name>.spice` |
 
 Every tool gets `project`, the full path of the project's folder. Start the server with `--project DIR` (or set `XSCH_PROJECT`) and it may be left out.
