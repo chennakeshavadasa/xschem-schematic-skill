@@ -43,7 +43,8 @@ A closed M2 has its gate at ground and works as a cascode: the voltage across M1
 - M2 as short as the kit allows: a small switch loads iout little{f"; closed it leaves {s.op(m1, 'vds') * 1e3:.0f} mV across M1" if r else ''}.""",
         review=dict(first="Above the largest output voltage in the table M1 and M2 leave saturation, and the current falls.",
                     assumed="The gate line comes from an equal cell that carries the bias current through its own closed switch."),
-        layout=dict(matching="none on this sheet: M1 of all eight cells match, see the sheet of the DAC", placement="M1 above M2 in one n-well at VDD; the cells stand side by side in one row", wiring="iout short and narrow: its capacitance adds up eight times"))
+        layout=dict(needs="that all eight copies are alike: draw it once and place it eight times, never flipped or turned", matching="none on this sheet: M1 of all eight cells match, see the sheet of the DAC", placement="M1 above M2 in one n-well at VDD; the cells stand side by side in one row, vb runs through all of them",
+                    wiring="iout short and narrow: its capacitance adds up eight times; the node between M1 and M2 stays inside the cell", currents="10 uA in every line: the narrowest metal carries it", supplies="n-well at VDD, shared by the row", done="the extracted cell passes this bench"))
     s.title("Unit cell of the DAC: current source and switch", STATE, DRAWN)
     return s
 
@@ -112,8 +113,9 @@ The three inverters X5 close a switch when its bit is high.""",
 - Load 5 kOhm to ground: up to {(r['checks']['ifs']['nominal'] if r else 70) * 5e-3:.2f} V at iout, below the largest output voltage of the cell.""",
         review=dict(first=f"The spread of the step from 3 to 4: {c['worst']:.2g} % of a step for three standard deviations." if r else "no results yet",
                     assumed="The bias current is drawn out of ib by a block that is not drawn here.", open="How long the output needs after a step, and how high it jumps, is not measured."),
-        layout=dict(matching="all eight cells, X0 to X3, alike: one row, same direction, a dummy at both ends", placement="X0 in the middle, the cells of X3 and X2 on both sides of it, so that a slope across the row acts on all groups alike",
-                    wiring="the gate line without current in it; iout away from the bits", supplies="one n-well at VDD", size="eight cells of 4.4 um x 1 um and their switches, about 100 um2 with the wells, an estimate"))
+        layout=dict(needs="equal currents: the step from code 3 to 4 changes seven cells at once, so a slope across the row is the first enemy, a random difference the second. A voltage drop along VDD counts as much as a difference of the thresholds: 1 mV of it is 1 mV at the gate of a cell",
+                    matching="all eight cells, X0 to X3, alike: one row, same direction, a dummy cell at both ends", placement="X0 in the middle, the cells of X3 and X2 on both sides of it, so that a slope across the row acts on all groups alike",
+                    wiring="VDD of the row wide and fed from its middle; the gate line carries no current; iout away from the bits", currents="80 uA in VDD, 70 uA in iout at the most", supplies="one n-well at VDD", size="eight cells of 4.4 um x 1 um and their switches, about 100 um2 with the wells, an estimate", done="the extracted row passes this bench, and VDD drops by less than 1 mV from the first to the last cell"))
     s.title("Current DAC with three bits", STATE, DRAWN)
     return s
 

@@ -1,0 +1,15 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {type=launcher
+format="** @descr"
+spice_ignore=true
+verilog_ignore=true
+vhdl_ignore=true
+template="name=h1
+descr=values
+tclcommand=xxx"}
+V {}
+S {}
+E {}
+P 8 4 -10 -5 0 0 -10 5 -10 -5 {fill=true}
+T {@descr} -14 -5.7 0 1 0.22 0.22 {layer=8}

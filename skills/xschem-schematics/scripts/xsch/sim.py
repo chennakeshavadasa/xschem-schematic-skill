@@ -253,20 +253,25 @@ def simulate(project, cell, jobs=None, keep=True, say=lambda s: None):
                 if "vds" in v and "vdsat" in v and v["vds"] - v["vdsat"] < d.get("room", 1e9):
                     d["room"], d["room_at"] = v["vds"] - v["vdsat"], name(at)
     if waves:
-        rec["waves"] = {"nominal": pick(out[0]["waves"], waves["vectors"])}
+        rec["waves"] = {"nominal": pick(out[0]["waves"], waves["vectors"], waves.get("between"))}
         for k in waves.get("worst", ()):
             i = [n for n, (kind, at, _) in enumerate(todo) if kind == "row" and name(at) == checks[k]["at"]]
             if i:
-                rec["waves"][k] = pick(run(project, deck(t, kit, todo[i[0]][1], None, ask), True, limit, keep)["waves"], waves["vectors"])
+                rec["waves"][k] = pick(run(project, deck(t, kit, todo[i[0]][1], None, ask), True, limit, keep)["waves"], waves["vectors"], waves.get("between"))
     lists = [f"{len(cond['corner'])} corners ({', '.join(cond['corner'])})"] + [f"{k.upper() if k != 'temp' else 'temperature'} {', '.join(f'{v:g}' for v in vs)} {s['units'].get(k, '')}".strip() for k, vs in cond.items() if k != "corner"]
     rec["head"] = f"{len(todo)} runs with ngspice {tools.version('ngspice')}: {'; '.join(lists)}{'; ' + str(mm['runs']) + ' random chips' if mm else ''}. Models of {kit.title}. Schematic level: without the wires of a layout." + (f" {s['note']}" if s.get("note") else "")
     records.save(project, cell, rec)
     return records.read(project, cell)
 
 
-def pick(w, names):
-    """The curves that a record keeps: the axis and the named vectors."""
+def pick(w, names, between=None):
+    """The curves that a record keeps: the axis and the named vectors; between: only this part of the axis."""
     axis = next(iter(w))
+    if between:
+        i = [k for k, v in enumerate(w[axis]) if between[0] <= v <= between[1]]
+        if not i:
+            raise Problem(f"The raw file has no point between {between[0]:g} and {between[1]:g}; its axis runs from {w[axis][0]:g} to {w[axis][-1]:g}.")
+        w = {k: v[i[0]:i[-1] + 1] for k, v in w.items()}
     gone = [n for n in names if n.lower() not in w]
     if gone:
         raise Problem(f"The raw file has no vector {', '.join(gone)}. It has: {', '.join(w)}")

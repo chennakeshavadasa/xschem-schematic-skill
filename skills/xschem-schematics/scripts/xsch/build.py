@@ -4,19 +4,19 @@ A sheet shows its recorded results only while they belong to its circuit and its
 import filecmp
 import glob
 import hashlib
-import importlib.util
 import os
 import re
 import shutil
 import sys
 import tempfile
+import types
 
-from . import netlist, records, tools, window
+from . import history, netlist, records, tools, window
 from .geometry import Drawing
 from .project import Project, use
 from .tools import Problem
 
-COPY = ("cells", "netlists", "results", "reference")
+COPY = ("cells", "netlists", "results", "reference", "history", "waves")
 
 
 def put(path, t):
@@ -50,10 +50,10 @@ class Program:
         folder = os.path.dirname(path)
         if folder not in sys.path:
             sys.path.insert(0, folder)
-        tag = "xsch_program_" + hashlib.md5(f"{project.home} {path}".encode()).hexdigest()[:12]
-        spec = importlib.util.spec_from_file_location(tag, path)
-        M = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(M)
+        M = types.ModuleType("xsch_program_" + hashlib.md5(f"{project.home} {path}".encode()).hexdigest()[:12])
+        M.__file__ = path
+        with open(path) as f:                                         # not by Python's import: its cache goes by the second and the size of a file, so a size that is changed twice in a second would be drawn as it was
+            exec(compile(f.read(), path, "exec"), M.__dict__)
         self.sheets, self.symbols = getattr(M, "SHEETS", {}), getattr(M, "SYMBOLS", {})
         self.reference, self.accept, self.deviate = getattr(M, "REFERENCE", {}), getattr(M, "ACCEPT", []), getattr(M, "DEVIATE", {})
         if not self.sheets and not self.symbols:
@@ -104,6 +104,9 @@ def draw(project, P):
         if s.ref != ref:
             raise Problem(f"{P.file}: SHEETS names {ref}, but its function draws {s.ref}")
         put(project.path(ref + ".sch"), s.write())
+        curves = s.data()
+        if curves:
+            put(project.path("waves", s.name + ".txt"), curves)
         bad += [f"{ref}: {b}" for b in s.bad + [t for _, t in s.wrong]]
     return bad
 
@@ -138,10 +141,19 @@ def write_netlist(project, ref):
     return list(dict.fromkeys(out))
 
 
-def build(project, P):
-    """Sheets, netlists, sheets with the results that fit. Returns what found no room, and what xschem says about the nets."""
+def build(project, P, what="", who="", names=()):
+    """Sheets, netlists, a line in the history of every sheet whose circuit has changed, sheets with the results that fit. Returns what found no room, and what xschem says about the nets. what, who: the comment for the history
+    and its author; where no circuit has changed, the comment goes to the sheets in names."""
+    before = {ref: records.text(project, os.path.basename(ref)) for ref in P.sheets}
     draw(project, P)
     said = [x for ref in P.sheets for x in write_netlist(project, ref)]
+    now = {ref: records.text(project, os.path.basename(ref)) for ref in P.sheets}
+    old = [ref for ref in P.sheets if history.behind(project, os.path.basename(ref))]
+    for ref in P.sheets:
+        n = os.path.basename(ref)
+        history.note(project, n, before[ref], now[ref], what if ref in old or not old and (ref in names or n in names) else "", who)
+    if project.folder == project.home:                                # where the buttons in the window find this program
+        put(project.path("simulations", ".tool"), os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "xsch.py") + "\n")
     return draw(project, P) + list(dict.fromkeys(said))
 
 
@@ -219,17 +231,22 @@ def current(project, names=()):
         for d in sorted({r.split("/")[0] for p in P for r in [*p.sheets, *p.symbols]} | set(COPY)):
             if os.path.isdir(project.path(d)):
                 shutil.copytree(project.path(d), os.path.join(tmp, d))
-        shutil.copy(project.path("xschemrc"), tmp)
+        for f in ("xschemrc", "window.tcl", "values.sym"):
+            if os.path.exists(project.path(f)):
+                shutil.copy(project.path(f), tmp)
         for p in programs(copy, names):
             bad += build(copy, p)
-            for f in [*(r + ".sch" for r in p.sheets), *p.symbols, *(f"netlists/{os.path.basename(r)}.spice" for r in p.sheets)]:
+            for f in [*(r + ".sch" for r in p.sheets), *p.symbols, *(f"{d}/{os.path.basename(r)}.{e}" for r in p.sheets for d, e in (("netlists", "spice"), ("waves", "txt")))]:
                 a, b = project.path(f), os.path.join(tmp, f)
-                if not os.path.exists(a) or not filecmp.cmp(a, b, False):
+                if f.startswith("waves/") and not os.path.exists(a) and not os.path.exists(b):
+                    continue                                          # a sheet without plots
+                if not os.path.exists(a) or not os.path.exists(b) or not filecmp.cmp(a, b, False):
                     bad.append(f"{f} is not what {p.file} draws today. Run: xsch.py draw")
     use(project)
     for p in P:
         for ref in p.sheets:
             n = os.path.basename(ref)
+            bad += [history.behind(project, n)] if history.behind(project, n) else []
             if os.path.exists(project.path(ref + ".sch")) and pictured(project, ref) != stamp(project, ref):
                 bad.append(f"pictures/{n}.png is not a picture of the sheet of today. Run: xsch.py picture {n}")
             d = None if project.is_bench(ref) else records.read(project, n)

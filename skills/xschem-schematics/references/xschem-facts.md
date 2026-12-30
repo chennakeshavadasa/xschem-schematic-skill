@@ -35,7 +35,8 @@ folder: they repair most of what stands below.
 | Drawn | Joined? | In the window |
 |---|---|---|
 | a wire ends on another wire | yes | a dot |
-| two wires cross | no | no dot |
+| two wires cross, also two slanted ones | no | no dot |
+| a wire ends in the middle of a slanted wire | no | no dot: a slanted wire is joined at its two ends only |
 | a wire runs over a pin without ending there | yes | only the red square of the pin, no dot |
 | two wires lie over each other on one line, also by a part of it | yes | one line, no dot |
 | two pins at the same point, without a wire | yes | the squares |

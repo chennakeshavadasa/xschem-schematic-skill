@@ -12,7 +12,7 @@ import fnmatch
 import math
 import re
 
-from . import bus, texts
+from . import bus, plots, texts
 from .layers import BAD, CUR, DEV, DOES, GOOD, GREY, GRID, LAY, MATCH, OP, REV, S1, S2, S3, S4, SIZE, SPEC, TEXT, WIRE
 from .project import current
 from .symfile import turn
@@ -20,10 +20,12 @@ from .texts import EM, LINE, attrs, esc, width, wrap
 from .tools import Problem
 from .values import eng, sig
 
+VALUES = "values.sym"                                             # the link at a plot that opens the viewer (starter.py)
 DEVS = "devices/"                                                  # xschem's own library: the same for every process
 PORT = {"in": DEVS + "ipin.sym", "out": DEVS + "opin.sym", "io": DEVS + "iopin.sym"}
 WIRE_NAME, PIN_NAME, GROUND, SUPPLY, OPEN, CODE, TAP = (DEVS + n + ".sym" for n in ("lab_wire", "lab_pin", "gnd", "vdd", "noconn", "code_shown", "bus_tap"))
-LAYOUT = (("matching", "Matching"), ("placement", "Placement"), ("wiring", "Wiring"), ("counted", "Wire capacitance already counted"), ("shielding", "Shielding"), ("supplies", "Supplies and wells"), ("size", "Size"))
+LAYOUT = (("needs", "What the circuit needs"), ("matching", "Matching"), ("placement", "Placement"), ("wiring", "Wiring"), ("counted", "Wire capacitance already counted"), ("currents", "Currents and widths"), ("shielding", "Shielding"),
+          ("supplies", "Supplies and wells"), ("size", "Size"), ("done", "Done when"))
 REVIEW = (("first", "Look here first"), ("assumed", "Assumed, not shown yet"), ("changed", "Changed since the last look"), ("open", "Open"))
 
 
@@ -85,6 +87,7 @@ class Sheet:
         self.ref = f"{folder}/{name}"
         self.bench = self.p.is_bench(self.ref)
         self.out, self.inst, self.n, self.regions = [], [], {}, []
+        self.waves = []                                               # the curves of the plots, for the viewer
         self.bad = []                                                 # what found no room: the command draw shows it
         self.wrong = []                                               # (rule, text) of what does not fit together: the check shows it
         self.groups, self.matching = [], None                         # devices that must match, and what the layout notes say about them
@@ -173,6 +176,18 @@ class Sheet:
             full.append(q)
         self.out += [f"N {a[0]:g} {a[1]:g} {b[0]:g} {b[1]:g} {{{'bus=true' if bus else ''}}}" for a, b in zip(full, full[1:]) if a != b]
 
+    def cross(self, a, b, c, d):
+        """The two connections of a latch as slanted wires that cross: from a to b and from c to d. Only for two devices of which each drives the other: the two wires are mirror images, and the check looks into the circuit
+        for the latch. s.cross((m1.D[0], y1), (m2.G[0], y2), (m2.D[0], y1), (m1.G[0], y2)) between two transistors that face each other."""
+        self.out += [f"N {p[0]:g} {p[1]:g} {q[0]:g} {q[1]:g} {{}}" for p, q in ((a, b), (c, d))]
+
+    def latch(self, up, down, left, right, high, low):
+        """Two gates, one above the other, that hold a bit: up and down are (output, input) of the upper and of the lower one. The lines run beside the gates at x = left and right, and cross between the heights high and low."""
+        for (out, _), (_, inp), a, b in ((up, down, high, low), (down, up, low, high)):
+            self.wire(out, (right, out[1]), (right, a))
+            self.wire((left, b), (left, inp[1]), inp)
+        self.cross((right, high), (left, low), (right, low), (left, high))
+
     def tap(self, bit, x, y, rot=0, flip=0):
         """One bit of a bus: a short slanted line from the bus at (x, y), with the number of the bit. The wire of the bit begins at its pin tap: i = s.tap(3, 200, 100); s.wire(i.tap, ...). The bus needs its name on it. A bus named t[7..0] has bits without
         brackets: there the bit is a text, s.tap("3", ...)."""
@@ -241,8 +256,8 @@ class Sheet:
         x1, x2, y1, y2 = min(x1, x2), max(x1, x2), min(y1, y2), max(y1, y2)
         self.out.append(f"B {layer} {x1:.5g} {y1:.5g} {x2:.5g} {y2:.5g} {{fill={'full' if fill else 'false'}{f' dash={dash}' if dash else ''}{f' xsch={tag}' if tag else ''}}}")
 
-    def poly(self, pts, layer=DEV, fill=False, dash=0):
-        self.out.append(f"P {layer} {len(pts)} " + " ".join(f"{x:.5g} {y:.5g}" for x, y in pts) + f" {{{'fill=full' if fill else 'fill=false'}{f' dash={dash}' if dash else ''}}}")
+    def poly(self, pts, layer=DEV, fill=False, dash=0, tag=""):
+        self.out.append(f"P {layer} {len(pts)} " + " ".join(f"{x:.6g} {y:.6g}" for x, y in pts) + f" {{{'fill=full' if fill else 'fill=false'}{f' dash={dash}' if dash else ''}{f' xsch={tag}' if tag else ''}}}")
 
     # ---- numbers and marks at the circuit -------------------------------------------------------------------------------------------------------
     def current(self, at, value, side="l", size=0.24):
@@ -304,13 +319,14 @@ class Sheet:
         return out
 
     def _share(self, items, w, size):
-        """Widths for these boxes, w in all, with which they are as low as possible."""
+        """Widths for these boxes, w in all, with which they are as low as possible; no heading is broken in two."""
+        least = [32 + max([width(i[0], 0.34, True)] + [width(p, size, True) for p in i[1].split("\n") if p.endswith(":") and not p.startswith("- ")]) for i in items]
         need = lambda body, n: next(v for v in range(150, 4000, 10) if len(self._lines(body, v, size)) <= n or v == 3990)  # noqa: E731
         lo, hi = 1, max(len(self._lines(i[1], 150, size)) for i in items)
         while lo < hi:
             n = (lo + hi) // 2
-            lo, hi = (lo, n) if sum(max(need(i[1], n), width(i[0], 0.34, True) + 32) for i in items) <= w else (n + 1, hi)
-        ws = [max(need(i[1], lo), width(i[0], 0.34, True) + 32) for i in items]
+            lo, hi = (lo, n) if sum(max(need(i[1], n), v) for i, v in zip(items, least)) <= w else (n + 1, hi)
+        ws = [max(need(i[1], lo), v) for i, v in zip(items, least)]
         return [v * w / sum(ws) for v in ws]
 
     def boxes(self, items, x=20, y=None, w=None, gap=14, size=0.27):
@@ -332,7 +348,7 @@ class Sheet:
         return y + h
 
     def notes(self, does, spec, review, layout=None, x=20, y=None, w=None, spec_title="Specification and reasons"):
-        """The boxes below the circuit. does, spec: texts. review: {first, assumed, changed, open}; layout: {matching, placement, wiring, counted, shielding, supplies, size}: each a text or a list of texts; what is missing stands
+        """The boxes below the circuit. does, spec: texts. review: {first, assumed, changed, open}; layout: {needs, matching, placement, wiring, counted, currents, shielding, supplies, size, done}: each a text or a list of texts; what is missing stands
         there as 'none', so that nobody has to guess whether it was forgotten. A bench has no layout notes. Returns the lower edge."""
         def item(d, heads, what):
             odd = [k for k in d if k not in dict(heads)]
@@ -353,13 +369,16 @@ class Sheet:
         return self.boxes(items, x, y, w)
 
     def title(self, what, state, date, x=20, y=None, w=None, condition=None, files=None, run=None):
-        """The title at the lower left: name, what it is, authors, state, date, condition of the numbers; beside it the files behind the sheet, how to run it, and what the colours mean. Returns the lower edge."""
+        """The title at the lower left: name, what it is, authors, state, date, condition of the numbers; beside it when the sheet was edited last, the files behind it, how to run it, and what the colours mean; under it the
+        history of the sheet. Returns the lower edge."""
         r = self.record
         cell = r["cell"] if r and self.bench else self.name[3:] if self.bench and self.name.startswith("tb_") else self.name
         if condition is None:
             condition = "Numbers at the circuit: " + r["nominal"] + ". No layout yet: without its wires." if r else "No recorded results yet."
         prog = "/".join(filter(None, (self.p["programs"], self.p.program)))
         bench = self.ref if self.bench else f"{self.p['benches']}/{r['bench'] if r else 'tb_' + self.name}"
+        from . import history
+        edited = history.last(self.p, self.name)
         files = files or f"{self.ref}.sch, drawn by {prog}; netlist netlists/{self.name}.spice; results results/{cell}.json"
         run = run or f"start xschem in the project's folder, open {bench}.sch, press Netlist and Simulate: the nominal condition. All conditions: xsch.py simulate {cell}"
         key = [(WIRE, "wires and the names of nets"), (SIZE, "W / L in um, fingers, equal units m"), (CUR, "current of a branch, at its supply or ground"), (OP, "gm/ID, voltages, resistances"), (LAY, "for the layout: must be short, must be wide"), (0, "dashed frames A, B, C ...: devices that must match")]
@@ -381,9 +400,9 @@ class Sheet:
         self.regions.append(("title", self.name, x, y, x + a, y + h))
         self.rect(x + a + 16, y, x + a + 16 + b, y + h, GREY)
         yy = y + 9
-        for t, body in (("Files", files), ("Run it yourself", run)):
+        for t, body in ([("Last edited", edited)] if edited else []) + [("Files", files), ("Run it yourself", run)]:
             self.text(x + a + 30, yy, t, 0.27, GREY, True, tag="box")
-            yy = self.text(x + a + 30 + 118, yy + 1, "\n".join(wrap(body, 0.24, b - 150)), 0.24, TEXT) + 6
+            yy = self.text(x + a + 30 + 118, yy + 1, "\n".join(wrap(body, 0.24, b - 150)), 0.24, TEXT, t == "Last edited", tag="edited" if t == "Last edited" else "") + 6
         if yy > y + h:
             self.bad.append(f"the box of the files needs {yy - y:.0f} units and has {h}: make the sheet wider or the texts shorter")
         c0 = x + w - c
@@ -393,7 +412,7 @@ class Sheet:
             self.rect(c0 + 104, y + 13 + i * 19, c0 + 118, y + 23 + i * 19, layer or MATCH[0], bool(layer), 0 if layer else 3)
             self.text(c0 + 126, y + 10 + i * 19, t, 0.24, TEXT)
         self.regions.append(("foot", self.name, x + a + 16, y, x + w, y + h))
-        return y + h
+        return history.box(self, x, y + h + 14, w)
 
     # ---- results ------------------------------------------------------------------------------------------------------------------------------
     def table(self, x, y, widths, rows, size=0.27, head=SPEC):
@@ -485,52 +504,94 @@ class Sheet:
         return self.conditions(x, y, w, title, *records.grid(self.record, keys, columns), size=size)
 
     # ---- plots --------------------------------------------------------------------------------------------------------------------------------
-    def _axes(self, x, y, w, h, title, xlab, ylab, xr, yr, xt, yt, xfmt, yfmt, size, inside=(), xlog=False):
-        """Frame, grid and numbers of a plot; the grid leaves room for the texts inside. Returns the functions from values to places."""
+    # ---- plots --------------------------------------------------------------------------------------------------------------------------------
+    def _axes(self, x, y, w, h, title, xlab, ylab, xr, yr, xt, yt, xfmt, yfmt, size, xlog=False):
+        """The functions from values to places of a plot, its frame, and a function that draws frame, grid and numbers when it is known where texts stand."""
         lh, lg = EM * size, math.log10 if xlog else (lambda v: v)
         self.text(x, y, title, 0.27, TEXT, True)
         x0, y0, x1, y1 = x + 62, y + 24, x + w - 8, y + h - 46
         px = lambda v: x0 + (lg(v) - lg(xr[0])) / (lg(xr[1]) - lg(xr[0])) * (x1 - x0)  # noqa: E731
         py = lambda v: y1 - (v - yr[0]) / (yr[1] - yr[0]) * (y1 - y0)  # noqa: E731
-        inside = inside(px, py, x1, lh) if callable(inside) else list(inside)
-        room = [(a - width(n, size, True) * (al == "r") - 3, b - 1, a + width(n, size, True) * (al == "l") + 3, b + lh * 1.2) for a, b, n, _, al in inside]
 
-        def grid(a, b, c, d):
-            k = 0 if b == d else 1                                    # runs along x or along y
-            cut = sorted((r[k], r[k + 2]) for r in room if r[1 - k] < (b, a)[k] < r[3 - k])
-            at, end = (a, c) if k == 0 else (b, d)
-            for lo, hi in cut + [(end, end)]:
-                if min(lo, end) > at + 1:
-                    self.line(*((at, b, min(lo, end), b) if k == 0 else (a, at, a, min(lo, end))), GRID)
-                at = max(at, hi)
-        for v in yt:
-            grid(x0, py(v), x1, py(v))
-            self.text(x0 - 6, py(v) - lh * 0.62, yfmt.format(v), size, TEXT, align="r")
-        for v in xt:
-            grid(px(v), y0, px(v), y1)
-            self.text(px(v), y1 + 4, xfmt(v) if callable(xfmt) else xfmt.format(v), size, TEXT, align="c")
-        self.rect(x0, y0, x1, y1, GREY, tag="plot")
-        self.text((x0 + x1) / 2, y1 + 20, xlab, size, TEXT, align="c")
-        self.out.append(f"T {{{esc(ylab)}}} {x + 2:.5g} {(y0 + y1) / 2:.5g} 3 0 {size:g} {size:g} {{layer={TEXT} hcenter=true}}")
-        for a, b, n, layer, al in inside:
-            self.text(a, b, n, size, layer, layer != GREY, align=al)
-        self.regions.append(("plot", title, x, y, x + w, y + h))
-        return px, py, (x0, y0, x1, y1)
+        def finish(room):
+            ten = [k * 10 ** e for e in range(math.floor(lg(xr[0])), math.ceil(lg(xr[1])) + 1) for k in range(2, 10)] if xlog else []       # between the powers of ten
+            plots.grid(self, (x0, y0, x1, y1), [px(v) for v in xt], [py(v) for v in yt], room, [px(v) for v in ten if xr[0] < v < xr[1]] if xlog else None)
+            for v in yt:
+                self.text(x0 - 6, py(v) - lh * 0.62, yfmt.format(v), size, TEXT, align="r")
+            for v in xt:
+                self.text(px(v), y1 + 4, xfmt(v) if callable(xfmt) else xfmt.format(v), size, TEXT, align="c")
+            self.rect(x0, y0, x1, y1, GREY, tag="plot")
+            self.text((x0 + x1) / 2, y1 + 20, xlab, size, TEXT, align="c")
+            self.out.append(f"T {{{esc(ylab)}}} {x + 2:.5g} {(y0 + y1) / 2:.5g} 3 0 {size:g} {size:g} {{layer={TEXT} hcenter=true}}")
+            self.regions.append(("plot", title, x, y, x + w, y + h))
+        return px, py, (x0, y0, x1, y1), finish
 
-    def plot(self, x, y, w, h, title, series, xlab, ylab, xr, yr, xt, yt, limits=(), xfmt="{:g}", yfmt="{:g}", size=0.22, xlog=False):
-        """Curves over a continuous axis: waveforms, sweeps. A curve ends where it leaves the frame. Values at corners, temperatures or supplies are no curve: they stand in a table (pvt, conditions), and there are no markers here on purpose. series: dicts x, y, layer, name,
-        at (place of the name, in values), dash; limits: (value, text, 'above' or 'below'). xlog: the x axis counts in powers of ten. Returns the lower edge."""
-        def inside(px, py, x1, lh):
-            return [(x1 - 5, py(v) - lh * 1.12 if where == "above" else py(v) + 2, n, GREY, "r") for v, n, where in limits] + [(px(s["at"][0]), py(s["at"][1]) - lh * 0.6, s["name"], s["layer"], "l") for s in series if s.get("at")]
-        px, py, (x0, y0, x1, y1) = self._axes(x, y, w, h, title, xlab, ylab, xr, yr, xt, yt, xfmt, yfmt, size, inside, xlog)
+    def plot(self, x, y, w, h, title, series, xlab, ylab, xr, yr, xt, yt, limits=(), xfmt="{:g}", yfmt="{:g}", size=0.22, xlog=False, notes=()):
+        """Curves over a continuous axis: waveforms, sweeps. A curve ends where it leaves the frame, and carries its highest, its lowest and its last value where there is room. Values at corners, temperatures or supplies are
+        no curve: they stand in a table (pvt, conditions). series: dicts x, y, layer, name, at (place of the name, in values), dash, values (False: no numbers at this curve); limits: (value, text, 'above' or 'below'). xlog:
+        the x axis counts in powers of ten. notes: what a reader should see, measured on the curves (plots.py): peak, low, wide, delay, gap, passes, at, value, band. Returns the lower edge."""
+        lh = EM * size
+        px, py, frame, finish = self._axes(x, y, w, h, title, xlab, ylab, xr, yr, xt, yt, xfmt, yfmt, size, xlog)
+        x0, y0, x1, y1 = frame
+        self._viewed(x, y, w, title, xlab, xr, [(s.get("name") or ylab, ylab, s["x"], s["y"]) for s in series])
+        name = lambda s: s.get("name") or ylab  # noqa: E731
+        shown = [[(a, b) for a, b in zip(s["x"], s["y"]) if xr[0] <= a <= xr[1] and b is not None] for s in series]
+        drawn = [[thin(q) for q in cut([(px(a), py(b)) for a, b in p], y0, y1)] for p in shown]
+        room = plots.Room(self, frame, size, [q for d in drawn for q in d] + [[(x0, py(v)), (x1, py(v))] for v, _, _ in limits])
+        for v, n, where in limits:
+            room.text(x1 - 5, py(v) - lh * 1.12 if where == "above" else py(v) + 2, n, GREY, "r", False)
+        for s in series:
+            if s.get("at"):
+                room.text(px(s["at"][0]), py(s["at"][1]) - lh * 0.6, s["name"], s["layer"], "l")
+        self._notes(title, room, notes, {name(s): tuple(zip(*p)) for s, p in zip(series, shown) if p}, lambda n: (px, py), xlab, ylab)
+        told = {n["name"] for n in notes if n["kind"] == "peak" and n["sign"] > 0}
+        dots = plots.numbers(room, [([q for q in p if yr[0] <= q[1] <= yr[1]], s["layer"], name(s) in told) for s, p in zip(series, shown) if s.get("values", True)], px, py)
+        finish(room.taken)
         for v, _, _ in limits:
             self.line(x0, py(v), x1, py(v), GREY, dash=5)
-        for s in series:
-            pts = [(px(a), py(b)) for a, b in zip(s["x"], s["y"]) if xr[0] <= a <= xr[1] and b is not None]
-            for q in map(thin, cut(pts, y0, y1)):
-                for a, b in zip(q, q[1:]):
-                    self.line(*a, *b, s["layer"], s.get("dash", 0))
+        for s, d in zip(series, drawn):
+            for q in d:
+                self.curve(q, s["layer"], s.get("dash", 0))
+        room.draw()
+        for d in dots:
+            self.dot(*d)
         return y + h
+
+    def curve(self, q, layer, dash=0):
+        """A curve through places of the sheet, as a band of its colour; a dashed one stays a thin line."""
+        if dash:
+            for a, b in zip(q, q[1:]):
+                self.line(*a, *b, layer, dash)
+        else:
+            p = plots.ribbon(q)
+            if p:
+                self.poly(p, layer, True, tag="curve")
+
+    def dot(self, x, y, layer, r=2.4):
+        self.out.append(f"A {layer} {x:.5g} {y:.5g} {r:g} 0 360 {{fill=full xsch=note}}")
+
+    def _notes(self, title, room, notes, curves, axes, xlab, ylab):
+        for b in plots.notes(room, notes, curves, axes, plots.unit(xlab), plots.unit(ylab), GOOD):
+            self.bad.append(f"the plot '{title[:40]}': {b}")
+
+    def _viewed(self, x, y, w, title, xlab, xr, curves):
+        """Keeps the curves of a plot for the viewer in xschem's window (waves/<sheet>.txt), and puts its link at the right end of the plot's title: Ctrl and a click open it."""
+        self.waves.append((title, xlab, xr, curves))
+        if self.p.find(VALUES, False):
+            room = w - width(title, 0.27, True)
+            t = next((t for t in ("values: Ctrl click", "values") if room > width(t, 0.22) + 36), "")
+            self.put(VALUES, f"h{len(self.waves)}", x + w, y + (7 if t or room > 20 else 19), descr=t, tclcommand=f"xsch_values {self.name} {len(self.waves)}")
+
+    def data(self):
+        """What the plots of the sheet show, for the viewer; None when it has none."""
+        num = lambda v: f"{v:.5g}"  # noqa: E731
+        out = [f"# The curves of the sheet {self.name} for the viewer in xschem's window, written by xsch.py draw from the recorded results"]
+        for k, (title, xlab, xr, curves) in enumerate(self.waves, 1):
+            out.append(f"plot\t{k}\t{title}\t{xlab}\t{num(xr[0])}\t{num(xr[1])}")
+            for name, unit, xs, ys in curves:
+                p = [(a, b) for a, b in zip(xs, ys) if b is not None]
+                out += [f"curve\t{name}\t{unit}", " ".join(num(a) for a, _ in p), " ".join(num(b) for _, b in p)]
+        return "\n".join(out) + "\n" if self.waves else None
 
     def histogram(self, x, y, w, h, title, values, xlab, xr, xt, bins=20, limits=(), layer=S2, size=0.22, xfmt="{:g}"):
         """How often a value comes out of many random chips. limits: (value, text). Returns the lower edge."""
@@ -541,33 +602,71 @@ class Sheet:
         top = max(n)
         step = next(s for s in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000) if top / s <= 5)
         yr = (0, step * (top // step + 1))
-        px, py, (x0, y0, x1, y1) = self._axes(x, y, w, h, title, xlab, "chips", xr, yr, xt, range(0, yr[1] + 1, step), xfmt, "{:g}", size,
-                                              lambda px, py, x1, lh: [(px(v) + (4 if v >= sum(xr) / 2 else -4), py(yr[1]) + 5, t, GREY, "l" if v >= sum(xr) / 2 else "r") for v, t in limits])
+        px, py, (x0, y0, x1, y1), finish = self._axes(x, y, w, h, title, xlab, "chips", xr, yr, xt, range(0, yr[1] + 1, step), xfmt, "{:g}", size)
+        mid, room = sum(xr) / 2, plots.Room(self, (x0, y0, x1, y1), size, [])
+        for v, t in limits:
+            room.text(px(v) + (4 if v >= mid else -4), py(yr[1]) + 5, t, GREY, "l" if v >= mid else "r")
+        finish(room.taken)
         for i, k in enumerate(n):
             if k:
                 self.rect(px(xr[0] + i * d) + 1, py(k), px(xr[0] + (i + 1) * d) - 1, y1, layer, True, tag="bar")
         for v, _ in limits:
             self.line(px(v), y0, px(v), y1, GREY, dash=5)
+        room.draw()
         return y + h
 
-    def stack(self, x, y, w, h, title, t, rows, tr, marks=(), size=0.22, note=""):
-        """Signals above each other on one time axis, each between its own 0 and its highest value. rows: (name, values, highest, layer); marks: (time, text). Returns the lower edge."""
+    def stack(self, x, y, w, h, title, t, rows, tr, marks=(), size=0.22, note="", unit="ns", notes=()):
+        """Signals above each other on one time axis, each between its own 0 and its highest value. rows: (name, values, highest, layer); unit: of the time; marks: events (time, text), written above their line; a mark that is
+        only a number is a number of the axis, and without such marks the axis has round times. A signal that is no logic level gets its scale at the right and its highest, lowest and last value. notes: delays and widths,
+        measured on the curves (plots.py). note: a line under the axis. Returns the lower edge."""
+        lh, level = EM * size, lambda v: sum(min(abs(q), abs(q - max(v))) < 0.08 * max(map(abs, v)) for q in v) > 0.8 * len(v) if max(map(abs, v)) else True  # noqa: E731
+        plain = [level([a for a in v if a is not None]) for _, v, _, _ in rows]
         self.text(x, y, title, 0.27, TEXT, True)
-        x0, x1, y0, y1 = x + 74, x + w - 8, y + 30, y + h - 24
+        axis = [(v, q) for v, q in marks if re.fullmatch(r"\s*-?[\d.]+(\s*\w+)?\s*", q)]
+        event = [m for m in marks if m not in axis and m[1].strip()]
+        axis = axis or [(v, f"{v:g}") for v in plots.nice(*tr)]
+        x0, x1 = x + 74, x + w - (8 if all(plain) else 14 + max(width(sig(top), size) for _, _, top, _ in rows))
+        y0, y1 = y + (46 if event else 30), y + h - (40 if note else 24)
         px = lambda v: x0 + (v - tr[0]) / (tr[1] - tr[0]) * (x1 - x0)  # noqa: E731
         dy = (y1 - y0) / len(rows)
-        for v, txt in marks:
-            self.line(px(v), y0, px(v), y1, GREY, dash=4)
-            self.text(px(v), y1 + 3, txt, size, GREY, align="c")
-        for k, (name, v, top, layer) in enumerate(rows):
-            b, a = y0 + dy * (k + 0.88), y0 + dy * (k + 0.16)
-            self.line(x0, b, x1, b, GRID)
-            for q in map(thin, cut([(px(ti), b - (vi / top) * (b - a)) for ti, vi in zip(t, v) if tr[0] <= ti <= tr[1]], a - 0.12 * dy, b + 0.1 * dy)):
-                for c, d in zip(q, q[1:]):
-                    self.line(*c, *d, layer)
-            self.text(x0 - 6, (a + b) / 2 - EM * size * 0.62, name, size, layer, True, align="r")
+        place = lambda k: (y0 + dy * (k + 0.88), y0 + dy * (k + 0.2))  # noqa: E731
+        axes = {name: (px, (lambda b, a, top: lambda v: b - (v / top) * (b - a))(*place(k), top)) for k, (name, _, top, _) in enumerate(rows)}
+        shown = {name: [(a, b) for a, b in zip(t, v) if tr[0] <= a <= tr[1] and b is not None] for name, v, _, _ in rows}
+        drawn = [[thin(q) for q in cut([(px(a), axes[n][1](b)) for a, b in shown[n]], place(k)[1] - 0.16 * dy, place(k)[0] + 0.1 * dy)] for k, (n, *_) in enumerate(rows)]
+        self._viewed(x, y, w, title, unit, tr, [(n, "", *zip(*shown[n])) for n, *_ in rows if shown[n]])
+        room = plots.Room(self, (x0, y0, x1, y1), size, [q for d in drawn for q in d] + [[(x0, place(k)[0]), (x1, place(k)[0])] for k in range(len(rows))] + [[(px(v), y0), (px(v), y1)] for v, _ in event])
+        self._notes(title, room, notes, {n: tuple(zip(*q)) for n, q in shown.items() if q}, lambda n: axes[n or rows[0][0]], unit, "")
+        dots, whole = [], room.frame
+        for k, (name, _, top, layer) in enumerate(rows):
+            if not plain[k] and shown[name]:
+                b, a = place(k)
+                self.text(x1 + 6, a - lh * 0.62, sig(top), size, layer)
+                self.text(x1 + 6, b - lh * 0.62, "0", size, layer)
+                room.frame = (x0, y0 + dy * k, x1, y0 + dy * (k + 1))
+                dots += plots.numbers(room, [(shown[name], layer, False)], *axes[name])
+        room.frame = whole
+        plots.grid(self, whole, [px(v) for v, _ in axis], [], room.taken)
+        for k in range(len(rows)):
+            self.line(x0, place(k)[0], x1, place(k)[0], GRID)
+        self.line(x0, y1, x1, y1, GREY)
+        for v, q in axis:
+            self.text(px(v), y1 + 3, q, size, TEXT, align="c")
+        for v, q in event:
+            self.line(px(v), y0, px(v), y1, plots.NOTE, dash=4)
+            self.text(px(v), y0 - lh * 1.12, q, size, plots.NOTE, True, align="c")
+        if not any(re.search(r"[a-zA-Z]", q) for _, q in axis):       # the unit at the end of the axis, unless its numbers carry it
+            last = max((px(v) + width(q, size) / 2 for v, q in axis), default=x0)
+            self.text(max(x1, last + 5 + width(unit, size)), y1 + 3, unit, size, TEXT, align="r")
+        for (_, _, _, layer), d in zip(rows, drawn):
+            for q in d:
+                self.curve(q, layer)
+        for k, (name, _, _, layer) in enumerate(rows):
+            self.text(x0 - 6, sum(place(k)) / 2 - lh * 0.62, name, size, layer, True, align="r")
+        room.draw()
+        for d in dots:
+            self.dot(*d)
         if note:
-            self.text(x0, y1 + 3 + EM * size * LINE, note, size, GREY)
+            self.text(x0, y1 + 3 + lh * LINE, note, size, GREY)
         self.regions.append(("plot", title, x, y, x + w, y + h))
         return y + h
 

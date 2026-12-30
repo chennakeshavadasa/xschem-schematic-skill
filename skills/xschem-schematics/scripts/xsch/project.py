@@ -10,6 +10,7 @@ FILE = "xsch.json"
 DEFAULT = {
     "pdk": "ihp-sg13g2",                                          # name of an adapter in xsch/pdk
     "authors": "<your name>",                                     # stands in the title of every sheet
+    "zone": "UTC",                                                # time zone of the history of the sheets, for example Europe/Berlin
     "programs": "programs",                                       # folder with the drawing programs (*.py) and descriptions (*.json)
     "benches": "tb",                                              # folder of the test benches; every other folder holds cells
     "grounds": ["0", "gnd*", "vss*", "agnd*", "dgnd*", "vgnd*"],   # names of nets that are a ground

@@ -59,3 +59,35 @@ Keep the programs, `sim/`, the sheets, `netlists/`, `results/` and `pictures/` t
 ## In a report
 
 Copy the table of `xsch.py table`, not numbers from memory. Say the conditions, the limits that are missed, and what the numbers do not hold: no wires before there is a layout, no mismatch unless random chips were run.
+
+## The history of a sheet
+
+Under the title of every sheet stands a box with its last changes: time, who, what was done, the newest line first; "Last edited" stands beside the title as well. All lines are in `history/<sheet>.txt`, a file to be committed with the
+sheet. A line comes from one of two places:
+
+- **`draw`** writes one when the circuit of a sheet is another one than before: which devices changed, from which size to which, what is new, what is gone, what is connected otherwise. Your own words come first: `xsch.py draw ota5t
+  -m "wider pair for less offset" --by "A. Designer"`. Without `--by` the authors of the project stand there. In a git repository all draws before one commit are one line, counted from the last commit; without git every change is a line.
+  A sheet that only moved gets no line.
+- **`Check and save`**, a button in the window of xschem, saves the open sheet and writes the line that you type.
+
+A sheet that was saved in the window is not what its program draws any more. `current` says so, with the comment of that save: take the change into the program, then `draw` it with `-m`. The last simulation stands in the box too; it comes
+from the recorded results. The times are those of the setting `zone`.
+
+## The two buttons in the window
+
+`init` writes `window.tcl` and `values.sym` into the project, and its `xschemrc` reads them. They add a menu "Sheet" and two buttons:
+
+| Button | What it does |
+|---|---|
+| Check and save | asks xschem for its own findings about nets, then asks who did what, saves, writes the history, and shows what the check of the rules finds |
+| Values | the curves of a plot in a window of their own, also with Ctrl and a click on `values` beside a plot. The mouse reads every curve, a click sets the mark A, a right click the mark B, their differences stand in the table; drag or turn the wheel to zoom |
+
+"My last run" in the viewer opens the raw file of your own simulation. xschem's own graph reads every signal at every point; the viewer reads only the signals that you pick, and keeps the lowest and the highest value of every piece of the
+time axis: a file of 1 GB opens in seconds and no peak is lost. `xsch.py curves FILE.raw [SIGNAL ...]` does the same on the command line. The buttons find the tool through `simulations/.tool`, which `draw` writes, or through the
+environment variable `XSCH`.
+
+## A new pin on a finished cell
+
+A pin that leads an inner net out, for a test or for the block above, changes the fingerprint, and the results leave the sheet though no current has changed. `xsch.py carry CELL:PIN` takes them over: it takes the pin out of today's
+netlists again, from the cell and from every place where it is used, and works out the old fingerprints. Only when they come out exactly as recorded do the results stay, with a note in the record. If anything else has changed, it says so
+and the cell has to be simulated again.

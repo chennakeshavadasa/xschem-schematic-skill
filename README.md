@@ -14,7 +14,8 @@ agents, an MCP server, and a plain command line for people.
   reference netlist, and more. `xsch.py rules` prints them all.
 - **Simulates** the bench of a cell at every corner, temperature and supply, and with random mismatch, and writes the values into a table on the sheet, the worst one marked against its limit.
 - **Keeps results honest**: every record carries a fingerprint of its circuit. Another drawing keeps the results; another size, connection, source or setting takes them off the sheet until the circuit has run again.
-- **Documents**: what the cell does, its specification, review notes and layout notes stand on the sheet, in the same places every time.
+- **Documents**: what the cell does, its specification, review notes and layout notes stand on the sheet, in the same places every time; and so does its history: when it was changed, by whom, and what was done.
+- **Shows values**: plots with a grid and with notes that are measured on the curves; and in the window of xschem a viewer with a cursor that opens a raw file of 1 GB in seconds, and a button "Check and save".
 
 ## Start in five minutes
 

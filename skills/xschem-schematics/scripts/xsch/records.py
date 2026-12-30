@@ -139,9 +139,10 @@ def rows(d):
 
 def save(project, cell, obj):
     """Writes results/<cell>.json, one line for each row, with the fingerprints of the circuit and of the bench. Returns its path."""
+    from . import history
     t, b = text(project, cell), text(project, obj["bench"])
     at = netlist.places(t, cell, project.kit) if obj.get("dev") else {}
-    d = short({"cell": cell, "circuit": netlist.of_cell(t, cell, project.kit), "bench": obj["bench"], "bench_mark": netlist.of_bench(b, project.kit), "kit": project.kit.name, "date": time.strftime("%Y-%m-%d", time.gmtime()), **obj})
+    d = short({"cell": cell, "circuit": netlist.of_cell(t, cell, project.kit), "bench": obj["bench"], "bench_mark": netlist.of_bench(b, project.kit), "kit": project.kit.name, "time": history.now(project), "date": time.strftime("%Y-%m-%d", time.gmtime()), **obj})
     if d.get("dev"):
         d["places"] = {k: at[k] for k in d["dev"]}
     line = []

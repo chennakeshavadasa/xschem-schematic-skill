@@ -109,53 +109,60 @@ write tb_unit.raw iu
 plot iu
 .endc" text_size_1=0.24}
 T {What Simulate shows: the current over v(iout)} 20 500 0 0 0.27 0.27 {layer=3 weight=bold}
-L 2 82 629.07 772 629.07 {}
+C {values.sym} 780 507 0 0 {name=h1 descr="values: Ctrl click" tclcommand="xsch_values tb_unit 1"}
+L 2 107.09 524 107.09 629.07 {}
+L 2 132.18 524 132.18 629.07 {}
+L 2 157.27 524 157.27 629.07 {}
+L 2 182.36 524 182.36 629.07 {}
+L 2 232.55 524 232.55 629.07 {}
+L 2 257.64 524 257.64 629.07 {}
+L 2 282.73 524 282.73 629.07 {}
+L 2 307.82 524 307.82 629.07 {}
+L 2 358 524 358 629.07 {}
+L 2 383.09 524 383.09 629.07 {}
+L 2 408.18 524 408.18 629.07 {}
+L 2 433.27 524 433.27 629.07 {}
+L 2 483.45 524 483.45 629.07 {}
+L 2 508.55 524 508.55 629.07 {}
+L 2 533.64 524 533.64 629.07 {}
+L 2 558.73 524 558.73 629.07 {}
+L 2 608.91 524 608.91 629.07 {}
+L 2 634 524 634 629.07 {}
+L 2 659.09 524 659.09 629.07 {}
+L 2 684.18 524 684.18 629.07 {}
+L 2 734.36 524 734.36 629.07 {}
+L 2 759.45 524 759.45 573.62 {}
+L 2 759.45 586.2 759.45 629.07 {}
+L 14 207.45 524 207.45 629.07 {dash=2}
+L 14 332.91 524 332.91 629.07 {dash=2}
+L 14 458.36 524 458.36 629.07 {dash=2}
+L 14 583.82 524 583.82 629.07 {dash=2}
+L 14 709.27 524 709.27 629.07 {dash=2}
+L 14 82 611.56 772 611.56 {dash=2}
+L 14 82 594.05 772 594.05 {dash=2}
+L 14 82 576.54 740.4 576.54 {dash=2}
+L 14 768 576.54 772 576.54 {dash=2}
+L 14 82 559.02 772 559.02 {dash=2}
+L 14 82 541.51 772 541.51 {dash=2}
 T {0} 76 621.98 0 1 0.22 0.22 {layer=3}
-L 2 82 611.56 772 611.56 {}
 T {2} 76 604.47 0 1 0.22 0.22 {layer=3}
-L 2 82 594.05 772 594.05 {}
 T {4} 76 586.96 0 1 0.22 0.22 {layer=3}
-L 2 82 576.54 772 576.54 {}
 T {6} 76 569.44 0 1 0.22 0.22 {layer=3}
-L 2 82 559.02 772 559.02 {}
 T {8} 76 551.93 0 1 0.22 0.22 {layer=3}
-L 2 82 541.51 772 541.51 {}
 T {10} 76 534.42 0 1 0.22 0.22 {layer=3}
-L 2 82 524 772 524 {}
 T {12} 76 516.91 0 1 0.22 0.22 {layer=3}
-L 2 82 524 82 629.07 {}
 T {0} 82 633.07 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 207.45 524 207.45 629.07 {}
 T {0.2} 207.45 633.07 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 332.91 524 332.91 629.07 {}
 T {0.4} 332.91 633.07 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 458.36 524 458.36 629.07 {}
 T {0.6} 458.36 633.07 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 583.82 524 583.82 629.07 {}
 T {0.8} 583.82 633.07 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 709.27 524 709.27 629.07 {}
 T {1} 709.27 633.07 0 0 0.22 0.22 {layer=3 hcenter=true}
 B 14 82 524 772 629.07 {fill=false xsch=plot}
 T {V} 427 649.07 0 0 0.22 0.22 {layer=3 hcenter=true}
 T {uA} 22 576.54 3 0 0.22 0.22 {layer=3 hcenter=true}
-L 1 82 540.96 376.82 541.17 {}
-L 1 376.82 541.17 470.91 541.52 {}
-L 1 470.91 541.52 527.36 542.04 {}
-L 1 527.36 542.04 583.82 542.85 {}
-L 1 583.82 542.85 627.73 543.79 {}
-L 1 627.73 543.79 659.09 544.83 {}
-L 1 659.09 544.83 684.18 546.22 {}
-L 1 684.18 546.22 703 548.02 {}
-L 1 703 548.02 709.27 548.87 {}
-L 1 709.27 548.87 715.55 549.98 {}
-L 1 715.55 549.98 728.09 552.69 {}
-L 1 728.09 552.69 734.36 554.43 {}
-L 1 734.36 554.43 740.64 556.47 {}
-L 1 740.64 556.47 746.91 558.81 {}
-L 1 746.91 558.81 753.18 561.49 {}
-L 1 753.18 561.49 759.45 564.51 {}
-L 1 759.45 564.51 765.73 567.88 {}
-L 1 765.73 567.88 772 571.62 {}
+P 1 39 81.9996 541.505 376.817 541.719 470.906 542.067 527.357 542.592 583.808 543.398 627.712 544.339 659.067 545.383 684.14 546.772 702.937 548.564 709.188 549.409 715.439 550.517 727.959 553.226 734.205 554.96 740.455 556.985 746.705 559.323 752.954 561.99 759.205 565.001 765.456 568.363 771.719 572.089 772.281 571.144 765.998 567.406 759.704 564.021 753.409 560.989 747.114 558.301 740.818 555.946 734.522 553.906 728.223 552.158 715.652 549.437 709.358 548.322 703.063 547.471 684.223 545.675 659.115 544.284 627.742 543.239 583.828 542.298 527.37 541.492 470.913 540.967 376.819 540.619 82.0004 540.405 81.9996 541.505 {fill=full xsch=curve}
+T {6.56} 766 573.62 0 1 0.22 0.22 {layer=1 weight=bold}
+A 1 772 571.62 2.4 0 360 {fill=full xsch=note}
 B 8 20 710 405.13 892.6 {fill=false}
 B 8 20 710 26 892.6 {fill=full}
 T {What it does} 38 718 0 0 0.34 0.34 {layer=8 weight=bold xsch=box}
@@ -191,12 +198,14 @@ T {State: example} 34 1003.6 0 0 0.26 0.26 {layer=10 weight=bold}
 T {Drawn 29 Dec 2026. Numbers at the circuit: tt, 27 C, 1.2 V. No layout yet:} 34 1023.6 0 0 0.22 0.22 {layer=14}
 T {without its wires.} 34 1037.6 0 0 0.22 0.22 {layer=14}
 B 14 481.53 908.6 1147 1058.6 {fill=false}
-T {Files} 495.53 917.6 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
-T {tb/tb_unit.sch, drawn by programs/dac3.py; netlist netlists/tb_unit.spice; results} 613.53 918.6 0 0 0.24 0.24 {layer=3}
-T {results/unit.json} 613.53 933.83 0 0 0.24 0.24 {layer=3}
-T {Run it yourself} 495.53 955.05 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
-T {start xschem in the project's folder, open tb/tb_unit.sch, press Netlist and Simulate: the} 613.53 956.05 0 0 0.24 0.24 {layer=3}
-T {nominal condition. All conditions: xsch.py simulate unit} 613.53 971.28 0 0 0.24 0.24 {layer=3}
+T {Last edited} 495.53 917.6 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
+T {30 Dec 2026, 08:03, by xschem-schematic-skill, example} 613.53 918.6 0 0 0.24 0.24 {layer=3 weight=bold xsch=edited}
+T {Files} 495.53 939.83 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
+T {tb/tb_unit.sch, drawn by programs/dac3.py; netlist netlists/tb_unit.spice; results} 613.53 940.83 0 0 0.24 0.24 {layer=3}
+T {results/unit.json} 613.53 956.05 0 0 0.24 0.24 {layer=3}
+T {Run it yourself} 495.53 977.28 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
+T {start xschem in the project's folder, open tb/tb_unit.sch, press Netlist and Simulate: the} 613.53 978.28 0 0 0.24 0.24 {layer=3}
+T {nominal condition. All conditions: xsch.py simulate unit} 613.53 993.5 0 0 0.24 0.24 {layer=3}
 B 14 1163 908.6 1600 1058.6 {fill=false}
 T {Colours} 1177 917.6 0 0 0.27 0.27 {layer=14 weight=bold}
 B 1 1267 921.6 1281 931.6 {fill=full}
@@ -211,3 +220,9 @@ B 11 1267 997.6 1281 1007.6 {fill=full}
 T {for the layout: must be short, must be wide} 1289 994.6 0 0 0.24 0.24 {layer=3}
 B 8 1267 1016.6 1281 1026.6 {fill=false dash=3}
 T {dashed frames A, B, C ...: devices that must match} 1289 1013.6 0 0 0.24 0.24 {layer=3}
+B 14 20 1072.6 1600 1129.8 {fill=false xsch=history}
+T {History of this sheet} 34 1081.6 0 0 0.27 0.27 {layer=14 weight=bold xsch=history}
+T {time: UTC, newest first} 1586 1082.6 0 1 0.22 0.22 {layer=14 xsch=history}
+T {30 Dec 2026, 08:03} 34 1106.6 0 0 0.24 0.24 {layer=3 xsch=history}
+T {xschem-schematic-skill} 184 1106.6 0 0 0.24 0.24 {layer=4 weight=bold xsch=history}
+T {Here the history begins: 6 devices and blocks} 354 1106.6 0 0 0.24 0.24 {layer=3 xsch=history}

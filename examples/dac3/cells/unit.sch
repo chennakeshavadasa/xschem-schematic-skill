@@ -325,135 +325,181 @@ L 2 580 798.67 1520 798.67 {}
 L 2 580 851.44 1520 851.44 {}
 L 2 580 904.22 1520 904.22 {}
 T {Current over the output voltage, nominal condition} 20 470 0 0 0.27 0.27 {layer=3 weight=bold}
-L 2 82 861.22 542 861.22 {}
+C {values.sym} 550 477 0 0 {name=h1 descr="values: Ctrl click" tclcommand="xsch_values unit 1"}
+L 2 98.727 494 98.727 861.22 {}
+L 2 115.45 494 115.45 861.22 {}
+L 2 132.18 494 132.18 861.22 {}
+L 2 148.91 494 148.91 861.22 {}
+L 2 182.36 494 182.36 861.22 {}
+L 2 199.09 494 199.09 861.22 {}
+L 2 215.82 494 215.82 861.22 {}
+L 2 232.55 494 232.55 861.22 {}
+L 2 266 494 266 861.22 {}
+L 2 282.73 494 282.73 861.22 {}
+L 2 299.45 494 299.45 861.22 {}
+L 2 316.18 494 316.18 861.22 {}
+L 2 349.64 494 349.64 861.22 {}
+L 2 366.36 494 366.36 861.22 {}
+L 2 383.09 494 383.09 861.22 {}
+L 2 399.82 494 399.82 861.22 {}
+L 2 433.27 494 433.27 861.22 {}
+L 2 450 494 450 861.22 {}
+L 2 466.73 494 466.73 861.22 {}
+L 2 483.45 494 483.45 861.22 {}
+L 2 516.91 494 516.91 662.41 {}
+L 2 516.91 675 516.91 861.22 {}
+L 2 533.64 494 533.64 662.41 {}
+L 2 533.64 675 533.64 861.22 {}
+L 14 165.64 494 165.64 861.22 {dash=2}
+L 14 249.27 494 249.27 861.22 {dash=2}
+L 14 332.91 494 332.91 861.22 {dash=2}
+L 14 416.55 494 416.55 861.22 {dash=2}
+L 14 500.18 494 500.18 861.22 {dash=2}
+L 2 82 848.98 542 848.98 {}
+L 2 82 836.74 542 836.74 {}
+L 2 82 824.5 542 824.5 {}
+L 2 82 812.26 542 812.26 {}
+L 2 82 787.77 542 787.77 {}
+L 2 82 775.53 542 775.53 {}
+L 2 82 763.29 542 763.29 {}
+L 2 82 751.05 542 751.05 {}
+L 2 82 726.57 542 726.57 {}
+L 2 82 714.33 542 714.33 {}
+L 2 82 702.09 542 702.09 {}
+L 2 82 689.85 542 689.85 {}
+L 2 82 665.37 510.4 665.37 {}
+L 2 538 665.37 542 665.37 {}
+L 2 82 653.13 542 653.13 {}
+L 2 82 640.89 542 640.89 {}
+L 2 82 628.65 542 628.65 {}
+L 2 82 604.17 542 604.17 {}
+L 2 82 591.92 542 591.92 {}
+L 2 82 579.68 542 579.68 {}
+L 2 82 567.44 542 567.44 {}
+L 2 82 542.96 542 542.96 {}
+L 2 82 530.72 542 530.72 {}
+L 2 82 518.48 542 518.48 {}
+L 2 82 506.24 542 506.24 {}
+L 14 82 800.01 542 800.01 {dash=2}
+L 14 82 738.81 542 738.81 {dash=2}
+L 14 82 677.61 542 677.61 {dash=2}
+L 14 82 616.41 542 616.41 {dash=2}
+L 14 82 555.2 542 555.2 {dash=2}
 T {0} 76 854.12 0 1 0.22 0.22 {layer=3}
-L 2 82 800.01 542 800.01 {}
 T {2} 76 792.92 0 1 0.22 0.22 {layer=3}
-L 2 82 738.81 542 738.81 {}
 T {4} 76 731.72 0 1 0.22 0.22 {layer=3}
-L 2 82 677.61 542 677.61 {}
 T {6} 76 670.52 0 1 0.22 0.22 {layer=3}
-L 2 82 616.41 542 616.41 {}
 T {8} 76 609.31 0 1 0.22 0.22 {layer=3}
-L 2 82 555.2 542 555.2 {}
 T {10} 76 548.11 0 1 0.22 0.22 {layer=3}
-L 2 82 494 542 494 {}
 T {12} 76 486.91 0 1 0.22 0.22 {layer=3}
-L 2 82 494 82 861.22 {}
 T {0} 82 865.22 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 165.64 494 165.64 861.22 {}
 T {0.2} 165.64 865.22 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 249.27 494 249.27 861.22 {}
 T {0.4} 249.27 865.22 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 332.91 494 332.91 861.22 {}
 T {0.6} 332.91 865.22 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 416.55 494 416.55 861.22 {}
 T {0.8} 416.55 865.22 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 500.18 494 500.18 861.22 {}
 T {1} 500.18 865.22 0 0 0.22 0.22 {layer=3 hcenter=true}
 B 14 82 494 542 861.22 {fill=false xsch=plot}
 T {V} 312 881.22 0 0 0.22 0.22 {layer=3 hcenter=true}
 T {uA} 22 677.61 3 0 0.22 0.22 {layer=3 hcenter=true}
-L 1 82 553.26 278.55 554 {}
-L 1 278.55 554 312 554.41 {}
-L 1 312 554.41 341.27 555.22 {}
-L 1 341.27 555.22 378.91 557.05 {}
-L 1 378.91 557.05 399.82 558.48 {}
-L 1 399.82 558.48 416.55 559.87 {}
-L 1 416.55 559.87 433.27 561.58 {}
-L 1 433.27 561.58 445.82 563.16 {}
-L 1 445.82 563.16 458.36 565.14 {}
-L 1 458.36 565.14 466.73 566.81 {}
-L 1 466.73 566.81 475.09 568.91 {}
-L 1 475.09 568.91 483.45 571.67 {}
-L 1 483.45 571.67 487.64 573.41 {}
-L 1 487.64 573.41 491.82 575.47 {}
-L 1 491.82 575.47 496 577.94 {}
-L 1 496 577.94 500.18 580.9 {}
-L 1 500.18 580.9 504.36 584.79 {}
-L 1 504.36 584.79 508.55 589.12 {}
-L 1 508.55 589.12 512.73 594.27 {}
-L 1 512.73 594.27 516.91 600.36 {}
-L 1 516.91 600.36 521.09 607.46 {}
-L 1 521.09 607.46 525.27 615.66 {}
-L 1 525.27 615.66 529.45 625.02 {}
-L 1 529.45 625.02 533.64 635.58 {}
-L 1 533.64 635.58 537.82 647.37 {}
-L 1 537.82 647.37 542 660.41 {}
-B 8 20 931.22 341.45 1148.1 {fill=false}
-B 8 20 931.22 26 1148.1 {fill=full}
+P 1 55 81.9979 553.807 278.541 554.553 311.989 554.963 341.252 555.768 378.877 557.603 399.777 559.025 416.495 560.419 433.21 562.126 445.741 563.705 458.267 565.684 466.607 567.346 474.938 569.435 483.262 572.183 487.409 573.909 491.556 575.956 495.701 578.4 499.834 581.329 503.978 585.179 508.133 589.483 512.286 594.603 516.445 600.654 520.608 607.727 524.776 615.9 528.948 625.234 533.121 635.773 537.297 647.546 541.476 660.582 542.524 660.246 538.339 647.195 534.151 635.387 529.962 624.807 525.769 615.426 521.573 607.198 517.373 600.063 513.168 593.944 508.958 588.753 504.749 584.393 500.529 580.474 496.299 577.476 492.08 574.987 487.864 572.907 483.647 571.151 475.244 568.378 466.848 566.272 458.46 564.601 445.896 562.616 433.335 561.033 416.596 559.323 399.86 557.928 378.941 556.505 341.294 554.669 312.011 553.864 278.55 553.453 82.0021 552.707 81.9979 553.807 {fill=full xsch=curve}
+T {6.56} 536 662.41 0 1 0.22 0.22 {layer=1 weight=bold}
+A 1 542 660.41 2.4 0 360 {fill=full xsch=note}
+B 8 20 931.22 252.97 1199.5 {fill=false}
+B 8 20 931.22 26 1199.5 {fill=full}
 T {What it does} 38 939.22 0 0 0.34 0.34 {layer=8 weight=bold xsch=box}
-T {One of the eight equal cells of the DAC: a} 38 966.79 0 0 0.27 0.27 {layer=3}
-T {current source with a switch.} 38 983.92 0 0 0.27 0.27 {layer=3}
-T {M1 copies the current that the gate line vb} 38 1001 0 0 0.27 0.27 {layer=3}
-T {carries. M2 lets it out to iout while on_n is} 38 1018.2 0 0 0.27 0.27 {layer=3}
-T {low, and holds it back while on_n is high.} 38 1035.3 0 0 0.27 0.27 {layer=3}
-T {A closed M2 has its gate at ground and} 38 1052.4 0 0 0.27 0.27 {layer=3}
-T {works as a cascode: the voltage across M1} 38 1069.6 0 0 0.27 0.27 {layer=3}
-T {hardly follows the one at iout.} 38 1086.7 0 0 0.27 0.27 {layer=3}
-B 9 355.45 931.22 676.9 1148.1 {fill=false}
-B 9 355.45 931.22 361.45 1148.1 {fill=full}
-T {Specification and reasons} 373.45 939.22 0 0 0.34 0.34 {layer=9 weight=bold xsch=box}
-T {- 10 uA for every cell, the same as the bias} 373.45 966.79 0 0 0.27 0.27 {layer=3}
-T {  current.} 373.45 983.92 0 0 0.27 0.27 {layer=3}
-T {- M1 at gm/ID near 8 and L 1 um: a current} 373.45 1001 0 0 0.27 0.27 {layer=3}
-T {  source shall have a large overdrive, so} 373.45 1018.2 0 0 0.27 0.27 {layer=3}
-T {  that a difference in the threshold of two} 373.45 1035.3 0 0 0.27 0.27 {layer=3}
-T {  cells changes the current little.} 373.45 1052.4 0 0 0.27 0.27 {layer=3}
-T {- M2 as short as the kit allows: a small} 373.45 1069.6 0 0 0.27 0.27 {layer=3}
-T {  switch loads iout little; closed it leaves 584} 373.45 1086.7 0 0 0.27 0.27 {layer=3}
-T {  mV across M1.} 373.45 1103.8 0 0 0.27 0.27 {layer=3}
-B 10 690.9 931.22 1127.1 1148.1 {fill=false}
-B 10 690.9 931.22 696.9 1148.1 {fill=full}
-T {Review notes} 708.9 939.22 0 0 0.34 0.34 {layer=10 weight=bold xsch=box}
-T {Look here first:} 708.9 966.79 0 0 0.27 0.27 {layer=10 weight=bold}
-T {- Above the largest output voltage in the table M1 and M2} 708.9 983.92 0 0 0.27 0.27 {layer=3}
-T {  leave saturation, and the current falls.} 708.9 1001 0 0 0.27 0.27 {layer=3}
-T {Assumed, not shown yet:} 708.9 1018.2 0 0 0.27 0.27 {layer=10 weight=bold}
-T {- The gate line comes from an equal cell that carries the bias} 708.9 1035.3 0 0 0.27 0.27 {layer=3}
-T {  current through its own closed switch.} 708.9 1052.4 0 0 0.27 0.27 {layer=3}
-T {Changed since the last look:} 708.9 1069.6 0 0 0.27 0.27 {layer=10 weight=bold}
-T {- none} 708.9 1086.7 0 0 0.27 0.27 {layer=3}
-T {Open:} 708.9 1103.8 0 0 0.27 0.27 {layer=10 weight=bold}
-T {- none} 708.9 1120.9 0 0 0.27 0.27 {layer=3}
-B 11 1141.1 931.22 1520 1148.1 {fill=false}
-B 11 1141.1 931.22 1147.1 1148.1 {fill=full}
-T {Layout notes} 1159.1 939.22 0 0 0.34 0.34 {layer=11 weight=bold xsch=box}
-T {Matching: none on this sheet: M1 of all eight cells} 1159.1 966.79 0 0 0.27 0.27 {layer=3}
-T {match, see the sheet of the DAC} 1159.1 983.92 0 0 0.27 0.27 {layer=3}
-T {Placement: M1 above M2 in one n-well at VDD; the} 1159.1 1001 0 0 0.27 0.27 {layer=3}
-T {cells stand side by side in one row} 1159.1 1018.2 0 0 0.27 0.27 {layer=3}
-T {Wiring: iout short and narrow: its capacitance adds} 1159.1 1035.3 0 0 0.27 0.27 {layer=3}
-T {up eight times} 1159.1 1052.4 0 0 0.27 0.27 {layer=3}
-T {Wire capacitance already counted: none} 1159.1 1069.6 0 0 0.27 0.27 {layer=3}
-T {Shielding: none} 1159.1 1086.7 0 0 0.27 0.27 {layer=3}
-T {Supplies and wells: none} 1159.1 1103.8 0 0 0.27 0.27 {layer=3}
-T {Size: none} 1159.1 1120.9 0 0 0.27 0.27 {layer=3}
-B 4 20 1164.1 414.52 1314.1 {fill=false}
-T {unit} 34 1174.1 0 0 0.62 0.62 {layer=4 weight=bold xsch=title}
-T {Unit cell of the DAC: current source and switch} 34 1213.1 0 0 0.27 0.27 {layer=3}
-T {Authors: xschem-schematic-skill, example} 34 1235.1 0 0 0.3 0.3 {layer=4 weight=bold}
-T {State: example} 34 1259.1 0 0 0.26 0.26 {layer=10 weight=bold}
-T {Drawn 29 Dec 2026. Numbers at the circuit: tt, 27 C, 1.2 V. No} 34 1279.1 0 0 0.22 0.22 {layer=14}
-T {layout yet: without its wires.} 34 1293.1 0 0 0.22 0.22 {layer=14}
-B 14 430.52 1164.1 1067 1314.1 {fill=false}
-T {Files} 444.52 1173.1 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
-T {cells/unit.sch, drawn by programs/dac3.py; netlist netlists/unit.spice; results} 562.52 1174.1 0 0 0.24 0.24 {layer=3}
-T {results/unit.json} 562.52 1189.3 0 0 0.24 0.24 {layer=3}
-T {Run it yourself} 444.52 1210.6 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
-T {start xschem in the project's folder, open tb/tb_unit.sch, press Netlist and Simulate:} 562.52 1211.6 0 0 0.24 0.24 {layer=3}
-T {the nominal condition. All conditions: xsch.py simulate unit} 562.52 1226.8 0 0 0.24 0.24 {layer=3}
-B 14 1083 1164.1 1520 1314.1 {fill=false}
-T {Colours} 1097 1173.1 0 0 0.27 0.27 {layer=14 weight=bold}
-B 1 1187 1177.1 1201 1187.1 {fill=full}
-T {wires and the names of nets} 1209 1174.1 0 0 0.24 0.24 {layer=3}
-B 13 1187 1196.1 1201 1206.1 {fill=full}
-T {W / L in um, fingers, equal units m} 1209 1193.1 0 0 0.24 0.24 {layer=3}
-B 21 1187 1215.1 1201 1225.1 {fill=full}
-T {current of a branch, at its supply or ground} 1209 1212.1 0 0 0.24 0.24 {layer=3}
-B 15 1187 1234.1 1201 1244.1 {fill=full}
-T {gm/ID, voltages, resistances} 1209 1231.1 0 0 0.24 0.24 {layer=3}
-B 11 1187 1253.1 1201 1263.1 {fill=full}
-T {for the layout: must be short, must be wide} 1209 1250.1 0 0 0.24 0.24 {layer=3}
-B 8 1187 1272.1 1201 1282.1 {fill=false dash=3}
-T {dashed frames A, B, C ...: devices that must match} 1209 1269.1 0 0 0.24 0.24 {layer=3}
+T {One of the eight equal cells of} 38 966.79 0 0 0.27 0.27 {layer=3}
+T {the DAC: a current source} 38 983.92 0 0 0.27 0.27 {layer=3}
+T {with a switch.} 38 1001 0 0 0.27 0.27 {layer=3}
+T {M1 copies the current that the} 38 1018.2 0 0 0.27 0.27 {layer=3}
+T {gate line vb carries. M2 lets it} 38 1035.3 0 0 0.27 0.27 {layer=3}
+T {out to iout while on_n is low,} 38 1052.4 0 0 0.27 0.27 {layer=3}
+T {and holds it back while on_n} 38 1069.6 0 0 0.27 0.27 {layer=3}
+T {is high.} 38 1086.7 0 0 0.27 0.27 {layer=3}
+T {A closed M2 has its gate at} 38 1103.8 0 0 0.27 0.27 {layer=3}
+T {ground and works as a} 38 1120.9 0 0 0.27 0.27 {layer=3}
+T {cascode: the voltage across} 38 1138.1 0 0 0.27 0.27 {layer=3}
+T {M1 hardly follows the one at} 38 1155.2 0 0 0.27 0.27 {layer=3}
+T {iout.} 38 1172.3 0 0 0.27 0.27 {layer=3}
+B 9 266.97 931.22 560.12 1199.5 {fill=false}
+B 9 266.97 931.22 272.97 1199.5 {fill=full}
+T {Specification and reasons} 284.97 939.22 0 0 0.34 0.34 {layer=9 weight=bold xsch=box}
+T {- 10 uA for every cell, the same as the} 284.97 966.79 0 0 0.27 0.27 {layer=3}
+T {  bias current.} 284.97 983.92 0 0 0.27 0.27 {layer=3}
+T {- M1 at gm/ID near 8 and L 1 um: a} 284.97 1001 0 0 0.27 0.27 {layer=3}
+T {  current source shall have a large} 284.97 1018.2 0 0 0.27 0.27 {layer=3}
+T {  overdrive, so that a difference in the} 284.97 1035.3 0 0 0.27 0.27 {layer=3}
+T {  threshold of two cells changes the} 284.97 1052.4 0 0 0.27 0.27 {layer=3}
+T {  current little.} 284.97 1069.6 0 0 0.27 0.27 {layer=3}
+T {- M2 as short as the kit allows: a small} 284.97 1086.7 0 0 0.27 0.27 {layer=3}
+T {  switch loads iout little; closed it leaves} 284.97 1103.8 0 0 0.27 0.27 {layer=3}
+T {  584 mV across M1.} 284.97 1120.9 0 0 0.27 0.27 {layer=3}
+B 10 574.12 931.22 862.56 1199.5 {fill=false}
+B 10 574.12 931.22 580.12 1199.5 {fill=full}
+T {Review notes} 592.12 939.22 0 0 0.34 0.34 {layer=10 weight=bold xsch=box}
+T {Look here first:} 592.12 966.79 0 0 0.27 0.27 {layer=10 weight=bold}
+T {- Above the largest output voltage in} 592.12 983.92 0 0 0.27 0.27 {layer=3}
+T {  the table M1 and M2 leave} 592.12 1001 0 0 0.27 0.27 {layer=3}
+T {  saturation, and the current falls.} 592.12 1018.2 0 0 0.27 0.27 {layer=3}
+T {Assumed, not shown yet:} 592.12 1035.3 0 0 0.27 0.27 {layer=10 weight=bold}
+T {- The gate line comes from an equal} 592.12 1052.4 0 0 0.27 0.27 {layer=3}
+T {  cell that carries the bias current} 592.12 1069.6 0 0 0.27 0.27 {layer=3}
+T {  through its own closed switch.} 592.12 1086.7 0 0 0.27 0.27 {layer=3}
+T {Changed since the last look:} 592.12 1103.8 0 0 0.27 0.27 {layer=10 weight=bold}
+T {- none} 592.12 1120.9 0 0 0.27 0.27 {layer=3}
+T {Open:} 592.12 1138.1 0 0 0.27 0.27 {layer=10 weight=bold}
+T {- none} 592.12 1155.2 0 0 0.27 0.27 {layer=3}
+B 11 876.56 931.22 1520 1199.5 {fill=false}
+B 11 876.56 931.22 882.56 1199.5 {fill=full}
+T {Layout notes} 894.56 939.22 0 0 0.34 0.34 {layer=11 weight=bold xsch=box}
+T {What the circuit needs: that all eight copies are alike: draw it once and place it eight times,} 894.56 966.79 0 0 0.27 0.27 {layer=3}
+T {never flipped or turned} 894.56 983.92 0 0 0.27 0.27 {layer=3}
+T {Matching: none on this sheet: M1 of all eight cells match, see the sheet of the DAC} 894.56 1001 0 0 0.27 0.27 {layer=3}
+T {Placement: M1 above M2 in one n-well at VDD; the cells stand side by side in one row, vb} 894.56 1018.2 0 0 0.27 0.27 {layer=3}
+T {runs through all of them} 894.56 1035.3 0 0 0.27 0.27 {layer=3}
+T {Wiring: iout short and narrow: its capacitance adds up eight times; the node between M1 and} 894.56 1052.4 0 0 0.27 0.27 {layer=3}
+T {M2 stays inside the cell} 894.56 1069.6 0 0 0.27 0.27 {layer=3}
+T {Wire capacitance already counted: none} 894.56 1086.7 0 0 0.27 0.27 {layer=3}
+T {Currents and widths: 10 uA in every line: the narrowest metal carries it} 894.56 1103.8 0 0 0.27 0.27 {layer=3}
+T {Shielding: none} 894.56 1120.9 0 0 0.27 0.27 {layer=3}
+T {Supplies and wells: n-well at VDD, shared by the row} 894.56 1138.1 0 0 0.27 0.27 {layer=3}
+T {Size: none} 894.56 1155.2 0 0 0.27 0.27 {layer=3}
+T {Done when: the extracted cell passes this bench} 894.56 1172.3 0 0 0.27 0.27 {layer=3}
+B 4 20 1215.5 414.52 1365.5 {fill=false}
+T {unit} 34 1225.5 0 0 0.62 0.62 {layer=4 weight=bold xsch=title}
+T {Unit cell of the DAC: current source and switch} 34 1264.5 0 0 0.27 0.27 {layer=3}
+T {Authors: xschem-schematic-skill, example} 34 1286.5 0 0 0.3 0.3 {layer=4 weight=bold}
+T {State: example} 34 1310.5 0 0 0.26 0.26 {layer=10 weight=bold}
+T {Drawn 29 Dec 2026. Numbers at the circuit: tt, 27 C, 1.2 V. No} 34 1330.5 0 0 0.22 0.22 {layer=14}
+T {layout yet: without its wires.} 34 1344.5 0 0 0.22 0.22 {layer=14}
+B 14 430.52 1215.5 1067 1365.5 {fill=false}
+T {Last edited} 444.52 1224.5 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
+T {30 Dec 2026, 08:03, by xschem-schematic-skill, example} 562.52 1225.5 0 0 0.24 0.24 {layer=3 weight=bold xsch=edited}
+T {Files} 444.52 1246.7 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
+T {cells/unit.sch, drawn by programs/dac3.py; netlist netlists/unit.spice; results} 562.52 1247.7 0 0 0.24 0.24 {layer=3}
+T {results/unit.json} 562.52 1263 0 0 0.24 0.24 {layer=3}
+T {Run it yourself} 444.52 1284.2 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
+T {start xschem in the project's folder, open tb/tb_unit.sch, press Netlist and Simulate:} 562.52 1285.2 0 0 0.24 0.24 {layer=3}
+T {the nominal condition. All conditions: xsch.py simulate unit} 562.52 1300.4 0 0 0.24 0.24 {layer=3}
+B 14 1083 1215.5 1520 1365.5 {fill=false}
+T {Colours} 1097 1224.5 0 0 0.27 0.27 {layer=14 weight=bold}
+B 1 1187 1228.5 1201 1238.5 {fill=full}
+T {wires and the names of nets} 1209 1225.5 0 0 0.24 0.24 {layer=3}
+B 13 1187 1247.5 1201 1257.5 {fill=full}
+T {W / L in um, fingers, equal units m} 1209 1244.5 0 0 0.24 0.24 {layer=3}
+B 21 1187 1266.5 1201 1276.5 {fill=full}
+T {current of a branch, at its supply or ground} 1209 1263.5 0 0 0.24 0.24 {layer=3}
+B 15 1187 1285.5 1201 1295.5 {fill=full}
+T {gm/ID, voltages, resistances} 1209 1282.5 0 0 0.24 0.24 {layer=3}
+B 11 1187 1304.5 1201 1314.5 {fill=full}
+T {for the layout: must be short, must be wide} 1209 1301.5 0 0 0.24 0.24 {layer=3}
+B 8 1187 1323.5 1201 1333.5 {fill=false dash=3}
+T {dashed frames A, B, C ...: devices that must match} 1209 1320.5 0 0 0.24 0.24 {layer=3}
+B 14 20 1379.5 1520 1454 {fill=false xsch=history}
+T {History of this sheet} 34 1388.5 0 0 0.27 0.27 {layer=14 weight=bold xsch=history}
+T {time: UTC, newest first} 1506 1389.5 0 1 0.22 0.22 {layer=14 xsch=history}
+T {30 Dec 2026, 08:03} 34 1413.5 0 0 0.24 0.24 {layer=3 xsch=history}
+T {xschem-schematic-skill} 184 1413.5 0 0 0.24 0.24 {layer=4 weight=bold xsch=history}
+T {Here the history begins: 2 devices and blocks} 354 1413.5 0 0 0.24 0.24 {layer=3 xsch=history}
+T {29 Dec 2026} 34 1430.7 0 0 0.24 0.24 {layer=3 xsch=history}
+T {simulation} 184 1430.7 0 0 0.24 0.24 {layer=8 weight=bold xsch=history}
+T {Simulated from this drawing, 45 conditions: all 5 limits met} 354 1430.7 0 0 0.24 0.24 {layer=3 xsch=history}

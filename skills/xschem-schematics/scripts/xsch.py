@@ -75,7 +75,7 @@ def draw(a):
     p = Project(a.project)
     bad, out = [], []
     for P in build.programs(p, names(a.names)):
-        bad += build.build(p, P)
+        bad += build.build(p, P, a.message, a.by, names(a.names))
         out += [r + ".sch" for r in P.sheets] + list(P.symbols)
         if a.pictures:
             out += [os.path.relpath(build.picture(p, r), p.folder) for r in P.sheets if build.pictured(p, r) != build.stamp(p, r)]
@@ -177,6 +177,41 @@ def window(a):
     return r, (f"ok: xschem wrote {r['netlist']} and ngspice {r['raw']} in {r['seconds']} s" if r["ok"] else f"FAILED: netlist {r['netlist'] or 'not written'}, raw file {r['raw'] or 'not written'}\n{r['text']}") + f"\n-> {out}"
 
 
+def history(a):
+    from xsch import history as h
+    p = Project(a.project)
+    n = os.path.basename(names([a.name])[0])
+    r = h.entries(p, n)
+    if not r:
+        raise Problem(h.behind(p, n))
+    why = h.behind(p, n)
+    return dict(ok=not why, sheet=n, lines=r, behind=why or None), "\n".join([f"{x['t']}  {x['by']}: {x['what']}" for x in r] + ([why] if why else []))
+
+
+def stamp(a):
+    from xsch import check as c, history as h
+    p = Project(a.project)
+    if not os.path.isfile(a.file):
+        raise Problem(f"There is no file {a.file}")
+    drawn = h.stamp(p, a.file, a.by, a.what)
+    found = [f for f in c.check(p, [os.path.abspath(a.file)])[0] if not f.reason]
+    return dict(ok=True, box=drawn, findings=[f.show() for f in found]), "\n".join(f"{f.text}  [{f.rule}]\n    repair: {c.RULES[f.rule][1]}" for f in found)
+
+
+def curves(a):
+    from xsch import rawfile
+    if not os.path.isfile(a.file):
+        raise Problem(f"There is no file {a.file}")
+    have = rawfile.head(a.file)
+    return dict(ok=True, signals=have[0], points=have[1]), rawfile.text(a.file, a.signals, a.bins) if a.signals else "\n".join(have[0][1:])
+
+
+def carry(a):
+    from xsch import carry as c
+    done, left = c.carry(Project(a.project), a.pins)
+    return dict(ok=not left, carried=done, left=left), "\n".join([f"carried over: {', '.join(done) or 'nothing'}"] + left)
+
+
 def current(a):
     from xsch import build
     bad = build.current(Project(a.project), names(a.names))
@@ -204,7 +239,7 @@ def parser():
     add(symbols, "symbol files of the project, the kit and xschem", A("word", nargs="?", default="", help="only those with this word"), A("--limit", type=int, default=60))
     add(symbol, "pins, parameters and box of one symbol", A("ref", help="a symbol file or a kind"))
     add(rules, "every rule of the check and how to repair a fault")
-    add(draw, "sheets, symbols and netlists from the drawing programs", A("names", nargs="*"), A("--pictures", action="store_true", help="also the pictures that are old"))
+    add(draw, "sheets, symbols and netlists from the drawing programs", A("names", nargs="*"), A("--pictures", action="store_true", help="also the pictures that are old"), A("-m", "--message", default="", help="what was done: stands in the history of the sheets whose circuit has changed"), A("--by", default="", help="who did it; default: the authors of the project"))
     add(check, "the drawing, the symbols, the devices and the circuit against the rules", A("names", nargs="*", help="names of sheets, or any .sch file"), A("-v", "--verbose", action="store_true", help="with the repair of every fault"))
     add(picture, "PNG of a sheet, drawn by xschem's own window", A("names", nargs="*"), A("--out", help="file to write"), A("--scale", type=int, default=2, help="dots for one unit"), A("--part", type=float, nargs=4, metavar=("X1", "Y1", "X2", "Y2"), help="only this part of the sheet, in its own units; with --out"), A("--force", action="store_true", help="also those that are of today"))
     add(netlist, "the netlist that xschem wrote", A("name"))
@@ -213,6 +248,10 @@ def parser():
     add(simulate, "the bench of a cell at every condition; the numbers go to the sheet", A("cell"), A("--jobs", type=int, help="runs side by side; default: the number of cores minus one"), A("--fresh", action="store_true", help="run again what has run before"))
     add(table, "the recorded values as a markdown table", A("cell"))
     add(window, "open a bench in the real window, press Netlist and Simulate, photograph", A("name"), A("--out"), A("--wait", type=float, default=60, help="seconds"), A("--clean", action="store_true", help="with only HOME, PATH and PDK_ROOT set"))
+    add(history, "when a sheet was changed, by whom, and what was done", A("name"))
+    add(stamp, "a line in the history of a sheet that was saved in the window (the button Check and save calls this)", A("file"), A("--by", default=""), A("--what", default=""))
+    add(curves, "the signals of a raw file of ngspice, or some of them made small for the viewer in the window", A("file"), A("signals", nargs="*"), A("--bins", type=int, default=4000, help="pieces of the axis, each with its lowest and highest value"))
+    add(carry, "take results over to a cell that has only got new pins; proven from the netlists", A("pins", nargs="+", metavar="CELL:PIN"))
     add(current, "is every file what its program draws today?", A("names", nargs="*"))
     return ap
 

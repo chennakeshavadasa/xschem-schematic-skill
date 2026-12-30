@@ -57,7 +57,7 @@ plot v(a) v(y)
 | `units` | units of the conditions; default `C` for `temp`, `V` for names that begin with v |
 | `measures` | `{name: {...}}`, in the order of the table: `what` (a few words) and `unit`; `name` if ngspice calls it otherwise; `scale` (the printed value times this); `min`, `max`; `format`, for example `"{:.2f}"` |
 | `devices` | the instance of the cell in the bench (`"x1"`): then the working point of every transistor is recorded. A measure with `"from": "saturation"` is the smallest VDS - VDSsat of all of them; `"of": "x0.*"` (a pattern or a list) takes it from some: a cell that is switched off has no saturation |
-| `waves` | `{"vectors": ["gain", "phase"], "worst": ["gbw"]}`: curves to keep from the raw file, at the nominal condition and where these quantities are worst |
+| `waves` | `{"vectors": ["gain", "phase"], "worst": ["gbw"]}`: curves to keep from the raw file, at the nominal condition and where these quantities are worst; `"between": [1.9e-9, 3.1e-9]` keeps only this part of the axis |
 | `mismatch` | `{"runs": 100, "measures": {...}}`: random chips at the nominal condition; the value that is compared with the limit is the size of the mean plus three sigma |
 | `timeout` | seconds for one run; default 300 |
 | `note` | a sentence for the head of the table |

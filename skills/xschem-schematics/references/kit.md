@@ -107,6 +107,8 @@ A `.py` file in `programs/` without `SHEETS` and `SYMBOLS` is a helper that othe
 | `s.put(ref, name, x, y, rot=0, flip=0, pins=None, **a)` | any symbol file, with its own texts |
 | `s.source(name, x, y, value, flip=1, kind="v")` | a source of a bench: its upper end at (x, y), its lower end on ground |
 | `s.wire(*pts, bus=False)` | one wire through these points; pins are points. Two neighbours that share neither x nor y are joined with one turn: first along x, then along y. `bus`: a thick wire, for a net of several bits |
+| `s.cross(a, b, c, d)` | the two connections of a latch as slanted wires that cross, from a to b and from c to d. Only for two devices of which each drives the other; the check looks into the circuit for them. Between two transistors that face each other: `s.cross((m1.D[0], 220), (m2.G[0], 300), (m2.D[0], 220), (m1.G[0], 300))` |
+| `s.latch(up, down, left, right, high, low)` | the same for two gates, one above the other, that hold a bit: `up` and `down` are (output, input) of the upper and of the lower one, `s.latch((x1.Y, x1.B), (x2.Y, x2.A), 200, 400, 340, 400)`; the lines run at x = left and right and cross between the two heights |
 | `s.tap(bit, x, y, rot=0, flip=0)` | one bit of a bus: a short slanted line at (x, y) on the bus; the wire of the bit begins at its pin: `i = s.tap(2, 300, 460); s.wire(i.tap, m1.G)` ([buses.md](buses.md)) |
 | `s.port(kind, net, x, y, below=False, flip=None)` | a pin of the cell: `"in"`, `"out"` or `"io"`. `below`: an input whose wire comes from below. `flip=1`: an input at the right side |
 | `s.rail(net, y, x, *pins, kind="io")` | a supply or a ground: its pin at (x, y), a level wire, and an upright wire to each of the given pins |
@@ -144,7 +146,7 @@ They are only there while the results belong to the circuit ([results.md](result
 | `s.text(x, y, t, size=0.3, layer=TEXT, bold=False, align="l", italic=False, tag="")` | a text; returns the y of the line below it |
 | `s.match(text, *frames)` | devices that must match, for example `s.match("input pair", "M1 M2")`: a dashed frame round them with a letter and a colour of its own for each group. A frame is the names of its devices, also `"XR*"`; a group in several places has several frames. The frames are drawn last, and the text finds its own place |
 | `s.mark(x, y, t, dx=0, dy=-14, align="l")` | a note for the layout with a small arrow to (x, y) |
-| `s.line(x1, y1, x2, y2, layer=DEV, dash=0)`, `s.rect(x1, y1, x2, y2, layer=DEV, fill=False, dash=0, tag="")`, `s.poly(pts, layer=DEV, fill=False, dash=0)` | plain drawing |
+| `s.line(x1, y1, x2, y2, layer=DEV, dash=0)`, `s.rect(x1, y1, x2, y2, layer=DEV, fill=False, dash=0, tag="")`, `s.poly(pts, layer=DEV, fill=False, dash=0, tag="")`, `s.curve(q, layer, dash=0)`, `s.dot(x, y, layer, r=2.4)` | plain drawing; `curve` draws a line through places of the sheet as thick as in a plot |
 | `s.low()`, `s.right()`, `s.reach(x, w=0)` | the lower edge and the right edge of what is drawn so far; the width from x to the right edge of the tables and boxes |
 
 The calls that draw a box, a table or a plot return its lower edge, so the next one is placed below: `y = s.results(...); s.pvt(x, y + 16, ...)`. What finds no room is reported by `draw` and by the check (`no-room`).
@@ -155,9 +157,26 @@ For waveforms, sweeps over a continuous axis and distributions; values over corn
 
 | Call | What it does |
 |---|---|
-| `s.plot(x, y, w, h, title, series, xlab, ylab, xr, yr, xt, yt, limits=(), xfmt="{:g}", yfmt="{:g}", size=0.22, xlog=False)` | curves: `series` is a list of `dict(x=[...], y=[...], layer=S1, name="nominal", at=(place of the name), dash=0)`; `xr`, `yr` ranges; `xt`, `yt` ticks; `limits`: `(value, text, "above" or "below")` |
+| `s.plot(x, y, w, h, title, series, xlab, ylab, xr, yr, xt, yt, limits=(), xfmt="{:g}", yfmt="{:g}", size=0.22, xlog=False, notes=())` | curves: `series` is a list of `dict(x=[...], y=[...], layer=S1, name="nominal", at=(place of the name), dash=0)`; `xr`, `yr` ranges; `xt`, `yt` ticks; `limits`: `(value, text, "above" or "below")`; `notes`: what a reader should see, measured on the curves (below) |
 | `s.histogram(x, y, w, h, title, values, xlab, xr, xt, bins=20, limits=(), layer=S2, size=0.22, xfmt="{:g}")` | how often a value comes out of the random chips |
-| `s.stack(x, y, w, h, title, t, rows, tr, marks=(), size=0.22, note="")` | signals above each other on one time axis: `rows` are `(name, values, highest value, layer)`, `marks` `(time, text)` |
+| `s.stack(x, y, w, h, title, t, rows, tr, marks=(), size=0.22, note="", unit="ns", notes=())` | signals above each other on one time axis: `rows` are `(name, values, highest value, layer)`; `marks`: events `(time, text)`, written above an upright line; without numbers among them the axis has round times |
+| `s.data()` | the curves of the plots as the viewer in the window reads them; `draw` writes them to `waves/<sheet>.txt` |
+
+Every plot has a grid (a dotted line at each number, fine lines between them), and every curve carries its highest, its lowest and its last value beside a dot where there is room (`values=False` in the dict of a curve leaves them out).
+
+**Notes say what to look at.** `from xsch import plots as PL`; a note names what is to be measured, never its value: the program takes it from the recorded curve and draws the arrow or the dot.
+
+| Note | What it shows |
+|---|---|
+| `PL.peak("out")`, `PL.low("out")` | the highest or the lowest value and where it is |
+| `PL.wide("out")` | the width of a pulse at half of its height |
+| `PL.delay("clk", "out", "{} to the decision", up2=False)` | the time from an edge to an edge, as a dimension arrow; `up`, `up2`: rising or falling; `n`, `n2`: which edge; `level`, `level2`: heights other than half; a number in place of the first name: from this time on |
+| `PL.passes("gain", 0, "{x}: gain 1")` | where a curve passes a height |
+| `PL.value("out", 2.5)`, `PL.gap("vdd", "out", 2.5)` | the value of a curve at a place, the distance of two curves there |
+| `PL.at(50, "clock off")`, `PL.band(-20, 20, "allowed")` | an event, the edges of what is allowed |
+
+`{}` in the text is the measured value with its unit, `{x}` its place. With `same=` a note gets the recorded value of the same quantity: when plot and table differ by more than 3 %, the note is a fault (`no-room` says which), because one
+of the two then measures something else than it says.
 
 The curves come from `s.record["waves"]["nominal"]`: the axis (`"time"` or `"frequency"`) and the vectors that `sim/<cell>.json` asks for.
 
@@ -224,6 +243,7 @@ program works out. Nothing in the file is run as a program, but the code of a be
 | `programs`, `benches` | `"programs"`, `"tb"` | the folders of the drawing programs and of the benches |
 | `supplies`, `grounds`, `bias` | names like `vdd*`, `vss*`, `vb*` | patterns of the names of nets; these nets may be joined by their name |
 | `finger_um`, `length_um` | `null`: the kit's own | widest finger and longest channel of a transistor |
+| `zone` | `"UTC"` | time zone of the history of the sheets, for example `"Europe/Berlin"` |
 | `digits` | `2` | significant digits that a width or a length may have: 4.00759 um is refused, 4 um is not |
 | `fingers` | `2` | fingers in one unit |
 | `cap_um` | `10` | longest side of one capacitor |

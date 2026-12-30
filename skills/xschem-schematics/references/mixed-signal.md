@@ -57,6 +57,23 @@ Cin clk 0 2.8f
 | start | flip-flops start at `ic`, so a missing reset stays unseen | | start with the reset of the chip; run it once with the other start value |
 | corners | the logic is the same in every condition | | fit it for each corner, or take the slowest everywhere and say so |
 
+## Traps of a long mixed run
+
+Found in long runs of a mixed-signal circuit of some thousand transistors beside its gate netlist, in ngspice with Icarus Verilog through `d_cosim`:
+
+| What happens | Why | What to do |
+|---|---|---|
+| every answer of the logic is 1 ns late | the bridge into the logic has a default delay of its own | `rise_delay=1p fall_delay=1p` on every `adc_bridge`; look for the bridges that ngspice puts in by itself |
+| a pulse that delay cells make is missing | a gate that a program turned into a model without delay does nothing in zero time | the cells that make a pulse get their real delay |
+| "Timestep too small" at cold corners, right at the start | the first step of `tran 5n 18u` is 0.5 ns and jumps over everything the logic does in its first 0.1 ns | a short first step and a separate limit: `tran 0.1n 18u 0 5n` |
+| the solver crawls for minutes | steps of picoseconds were forced while the logic switches a gain or a threshold | force fine steps only round the edges that are measured (a breakpoint source, or a small maximum step in a window) |
+| the run hangs for ever at the start | a port of the logic with more than 32 bits | one port for each line |
+| the analog part starts dead | every output of the logic is 0 at time 0, also those that rest high | hold such lines from the bench until the logic is awake |
+| a ring or an oscillator runs 10 % too fast | the wires inside the blocks are missing though the bench of the block had them | carry the counted wire capacitance of every block into the joined run |
+
+Not every block has to be transistors in every run. A block that rests is represented by a stand-in: it draws its recorded current, loads its lines with its real input capacitance, and drives its outputs to the levels it has at rest.
+Each stand-in is compared once with its transistors, and a table on the bench says which block was represented how. Its error has to be on the bad side.
+
 ## Before you believe the result
 
 1. Replace one modelled block by its transistors for a few clock periods, at the slowest corner, and compare edges and currents.

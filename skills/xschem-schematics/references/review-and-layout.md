@@ -4,7 +4,7 @@
 has the first three.
 
 Write for somebody who sees the sheet for the first time and has two minutes. Short sentences, numbers with units, names as they stand in the drawing. Take numbers from the results (`s.op`, `s.record`), so that they change with the
-circuit. No history of the work, no praise.
+circuit. No praise; the history of the work has a box of its own ([results.md](results.md#the-history-of-a-sheet)).
 
 ## What it does (`does`)
 
@@ -28,17 +28,24 @@ A limit that is missed stands under `first`, in the first sentence.
 
 ## Layout notes (`layout`)
 
-What the person who draws the layout cannot see in the schematic. One line for each key; say what, how close, and why.
+They are the order of the designer to the person who draws the layout, and that person sees only what stands there. So they speak from both sides. The designer says what the circuit needs and why, with a number: what breaks it first,
+and by how much. The layout says what is drawn: unit, pattern, metal, width, neighbour. "Keep it symmetrical" says neither. One line for each key:
 
-| Key | Heading | What to say |
-|---|---|---|
-| `matching` | Matching | which devices must match and how: same unit, same direction, common centre or one row, dummies at the ends. `s.match("input pair", "M1 M2")` draws the dashed frame round them; every device named here stands in a frame. "none" if nothing has to match |
-| `placement` | Placement | what stands beside what; what must stay away from switching parts |
-| `wiring` | Wiring | nets that must be short, of equal length, wide enough for their current, or far from each other; `s.mark(x, y, "text")` points at them |
-| `counted` | Wire capacitance already counted | what the schematic holds for wires, and where: "20 fF at y, as C1 of the bench". "none" if nothing is counted |
-| `shielding` | Shielding | nets that need a shield, and to what it is tied |
-| `supplies` | Supplies and wells | which wells at which net, guard rings, separate supplies, decoupling |
-| `size` | Size | area of the devices, computed from their sizes, and an estimate of the whole marked as one |
+| Key | Heading | Whose view | What to say |
+|---|---|---|---|
+| `needs` | What the circuit needs | designer | the one to three things that break this circuit, the heaviest first, each with its effect: "1 fF of difference between p and q is 0.6 mV of offset, 20 mV are allowed". What does not matter is worth a word too: it saves area and time |
+| `matching` | Matching | layout | which devices must match and the pattern written out: unit, fingers, `A B B A`, dummies at the ends, same direction of the current, same distance to the edge of the well. `s.match("input pair", "M1 M2")` draws the dashed frame round them; every device named here stands in a frame. "none" if nothing has to match |
+| `placement` | Placement | layout | what stands beside what, from which side the pins leave, what must stay away from switching parts and how far |
+| `wiring` | Wiring | both | net by net where it counts: short, or of equal length, layer and neighbours as which other net; how much capacitance or resistance it may have beyond what is counted; `s.mark(x, y, "text")` points at a net |
+| `counted` | Wire capacitance already counted | designer | what the schematic holds for wires, and where: "20 fF at y, as C1 of the bench". "none" if nothing is counted |
+| `currents` | Currents and widths | both | the largest average and peak current of each supply and output line, and the metal width and number of vias that the process's rules ask for |
+| `shielding` | Shielding | layout | nets that need a shield, between which layers, and to what it is tied; what may not run above resistors and capacitors |
+| `supplies` | Supplies and wells | layout | which wells at which net, guard rings and their taps, separate supplies, decoupling |
+| `size` | Size | layout | area of the devices, computed from their sizes, and an estimate of the whole marked as one; the proportion that fits its neighbours |
+| `done` | Done when | designer | what the extracted layout has to fulfil: which bench runs again with it, which limits count, which two capacitances may differ by how much |
+
+**Where the numbers for `needs` come from: simulate them.** Add 1 fF to a net, 100 Ohm to a line, 1 mV to the gate of one device of a pair in the bench, one at a time, and look at the values that have limits. An hour of runs tells
+which three nets of a block deserve the care, and what the rest may cost. A sensitivity that is estimated is marked as an estimate.
 
 The units on the sheet are already a layout decision: a transistor of 28 um as four units of 7 um can be placed around a common centre, a single wide one cannot. That is why the check wants equal small units.
 

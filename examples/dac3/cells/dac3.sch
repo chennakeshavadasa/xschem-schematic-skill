@@ -275,117 +275,98 @@ L 2 1240 446.72 2180 446.72 {}
 L 2 1240 499.49 2180 499.49 {}
 L 2 1240 552.26 2180 552.26 {}
 T {All eight codes, nominal condition} 20 600 0 0 0.27 0.27 {layer=3 weight=bold}
-L 14 94 630 94 801.26 {dash=4}
-T {0 ns} 94 804.26 0 0 0.22 0.22 {layer=14 hcenter=true}
-L 14 371 630 371 801.26 {dash=4}
-T {100 ns} 371 804.26 0 0 0.22 0.22 {layer=14 hcenter=true}
-L 14 648 630 648 801.26 {dash=4}
-T {200 ns} 648 804.26 0 0 0.22 0.22 {layer=14 hcenter=true}
-L 14 925 630 925 801.26 {dash=4}
-T {300 ns} 925 804.26 0 0 0.22 0.22 {layer=14 hcenter=true}
-L 14 1202 630 1202 801.26 {dash=4}
-T {400 ns} 1202 804.26 0 0 0.22 0.22 {layer=14 hcenter=true}
-L 2 94 667.68 1202 667.68 {}
-L 10 94 636.85 648 636.85 {}
-L 10 648 636.85 648.28 667.68 {}
-L 10 648.28 667.68 1202 667.68 {}
-T {code[2]} 88 645.17 0 1 0.22 0.22 {layer=10 weight=bold}
-L 2 94 710.49 1202 710.49 {}
-L 10 94 679.67 371 679.67 {}
-L 10 371 679.67 371.3 710.49 {}
-L 10 371.3 710.49 648 710.49 {}
-L 10 648 710.49 648.28 679.67 {}
-L 10 648.28 679.67 925 679.67 {}
-L 10 925 679.67 925.28 710.49 {}
-L 10 925.28 710.49 1202 710.49 {}
-T {code[1]} 88 687.99 0 1 0.22 0.22 {layer=10 weight=bold}
-L 2 94 753.31 1202 753.31 {}
-L 10 94 722.48 232.5 722.48 {}
-L 10 232.5 722.48 232.78 753.31 {}
-L 10 232.78 753.31 371 753.31 {}
-L 10 371 753.31 371.28 722.48 {}
-L 10 371.28 722.48 509.5 722.48 {}
-L 10 509.5 722.48 509.8 753.31 {}
-L 10 509.8 753.31 648 753.31 {}
-L 10 648 753.31 648.28 722.48 {}
-L 10 648.28 722.48 786.5 722.48 {}
-L 10 786.5 722.48 786.8 753.31 {}
-L 10 786.8 753.31 925 753.31 {}
-L 10 925 753.31 925.28 722.48 {}
-L 10 925.28 722.48 1063.5 722.48 {}
-L 10 1063.5 722.48 1063.8 753.31 {}
-L 10 1063.8 753.31 1202 753.31 {}
-T {code[0]} 88 730.8 0 1 0.22 0.22 {layer=10 weight=bold}
-L 2 94 796.13 1202 796.13 {}
-L 1 94 769.02 232.78 768.93 {}
-L 1 232.78 768.93 235.35 770.51 {}
-L 1 235.35 770.51 238.12 771.89 {}
-L 1 238.12 771.89 240.33 772.57 {}
-L 1 240.33 772.57 244.21 773.19 {}
-L 1 244.21 773.19 249.2 773.43 {}
-L 1 249.2 773.43 286.87 772.94 {}
-L 1 286.87 772.94 371.18 772.89 {}
-L 1 371.18 772.89 371.41 772.33 {}
-L 1 371.41 772.33 374.73 774.28 {}
-L 1 374.73 774.28 377.5 775.58 {}
-L 1 377.5 775.58 381.93 776.65 {}
-L 1 381.93 776.65 385.81 777.02 {}
-L 1 385.81 777.02 393.01 777.16 {}
-L 1 393.01 777.16 424.59 776.81 {}
-L 1 424.59 776.81 509.8 776.67 {}
-L 1 509.8 776.67 514.02 778.91 {}
-L 1 514.02 778.91 517.34 779.94 {}
-L 1 517.34 779.94 521.77 780.6 {}
-L 1 521.77 780.6 527.87 780.89 {}
-L 1 527.87 780.89 572.19 780.65 {}
-L 1 572.19 780.65 648.18 780.68 {}
-L 1 648.18 780.68 648.41 778.92 {}
-L 1 648.41 778.92 653.36 781.88 {}
-L 1 653.36 781.88 656.69 783.17 {}
-L 1 656.69 783.17 661.12 784.07 {}
-L 1 661.12 784.07 667.77 784.56 {}
-L 1 667.77 784.56 786.8 784.42 {}
-L 1 786.8 784.42 789.91 785.99 {}
-L 1 789.91 785.99 792.68 786.94 {}
-L 1 792.68 786.94 794.9 787.45 {}
-L 1 794.9 787.45 799.33 788.04 {}
-L 1 799.33 788.04 805.42 788.37 {}
-L 1 805.42 788.37 925.18 788.38 {}
-L 1 925.18 788.38 925.41 787.77 {}
-L 1 925.41 787.77 929.28 789.73 {}
-L 1 929.28 789.73 933.71 791.02 {}
-L 1 933.71 791.02 939.25 791.78 {}
-L 1 939.25 791.78 945.9 792.13 {}
-L 1 945.9 792.13 961.41 792.27 {}
-L 1 961.41 792.27 1063.8 792.17 {}
-L 1 1063.8 792.17 1065.8 793.15 {}
-L 1 1065.8 793.15 1068.6 794.12 {}
-L 1 1068.6 794.12 1071.3 794.77 {}
-L 1 1071.3 794.77 1076.9 795.51 {}
-L 1 1076.9 795.51 1084.6 795.92 {}
-L 1 1084.6 795.92 1104.6 796.11 {}
-L 1 1104.6 796.11 1202 796.13 {}
-T {iout} 88 773.62 0 1 0.22 0.22 {layer=1 weight=bold}
+C {values.sym} 1210 607 0 0 {name=h1 descr="values: Ctrl click" tclcommand="xsch_values dac3 1"}
+T {0.400} 1171.7 759.92 0 0 0.22 0.22 {layer=1}
+T {0} 1171.7 789.03 0 0 0.22 0.22 {layer=1}
+L 2 147.58 630 147.58 801.26 {}
+L 2 201.17 630 201.17 801.26 {}
+L 2 254.75 630 254.75 801.26 {}
+L 2 308.33 630 308.33 801.26 {}
+L 2 415.5 630 415.5 801.26 {}
+L 2 469.08 630 469.08 801.26 {}
+L 2 522.66 630 522.66 801.26 {}
+L 2 576.24 630 576.24 801.26 {}
+L 2 683.41 630 683.41 801.26 {}
+L 2 736.99 630 736.99 801.26 {}
+L 2 790.58 630 790.58 801.26 {}
+L 2 844.16 630 844.16 801.26 {}
+L 2 951.32 630 951.32 801.26 {}
+L 2 1004.9 630 1004.9 801.26 {}
+L 2 1058.5 630 1058.5 801.26 {}
+L 2 1112.1 630 1112.1 801.26 {}
+L 14 361.91 630 361.91 801.26 {dash=2}
+L 14 629.83 630 629.83 801.26 {dash=2}
+L 14 897.74 630 897.74 801.26 {dash=2}
+L 2 94 667.68 1165.7 667.68 {}
+L 2 94 710.49 1165.7 710.49 {}
+L 2 94 753.31 1165.7 753.31 {}
+L 2 94 796.13 1165.7 796.13 {}
+L 14 94 801.26 1165.7 801.26 {}
+T {0 ns} 94 804.26 0 0 0.22 0.22 {layer=3 hcenter=true}
+T {100 ns} 361.91 804.26 0 0 0.22 0.22 {layer=3 hcenter=true}
+T {200 ns} 629.83 804.26 0 0 0.22 0.22 {layer=3 hcenter=true}
+T {300 ns} 897.74 804.26 0 0 0.22 0.22 {layer=3 hcenter=true}
+T {400 ns} 1165.7 804.26 0 0 0.22 0.22 {layer=3 hcenter=true}
+P 10 9 94 639.113 629.282 639.113 629.55 668.228 1165.65 668.228 1165.65 667.128 630.64 667.128 630.372 638.013 94 638.013 94 639.113 {fill=full xsch=curve}
+P 10 17 94 681.929 361.369 681.929 361.656 711.044 630.372 711.044 630.64 681.929 897.196 681.929 897.464 711.044 1165.65 711.044 1165.65 709.944 898.554 709.944 898.286 680.829 629.55 680.829 629.282 709.944 362.745 709.944 362.458 680.829 94 680.829 94 681.929 {fill=full xsch=curve}
+P 10 33 94 724.745 227.412 724.745 227.68 753.86 362.459 753.86 362.726 724.745 495.326 724.745 495.612 753.86 630.372 753.86 630.64 724.745 763.239 724.745 763.526 753.86 898.286 753.86 898.554 724.745 1031.15 724.745 1031.42 753.86 1165.65 753.86 1165.65 752.76 1032.51 752.76 1032.24 723.645 897.464 723.645 897.196 752.76 764.615 752.76 764.329 723.645 629.55 723.645 629.282 752.76 496.702 752.76 496.415 723.645 361.637 723.645 361.369 752.76 228.77 752.76 228.502 723.645 94 723.645 94 724.745 {fill=full xsch=curve}
+P 1 99 94.0004 771.079 228.072 770.99 230.447 772.418 233.188 773.752 235.41 774.417 239.227 775.015 244.096 775.24 280.545 774.779 362.453 774.732 362.576 774.44 365.268 775.984 368.02 777.242 372.396 778.272 376.205 778.633 383.2 778.759 413.748 778.434 496.023 778.299 500.03 780.377 503.332 781.373 507.686 782.011 513.622 782.284 556.501 782.058 630.482 782.086 630.659 780.77 634.776 783.171 638.077 784.419 642.442 785.282 648.926 785.752 763.943 785.618 766.872 787.063 769.613 787.981 771.808 788.472 776.141 789.039 782.071 789.347 898.291 789.357 898.433 788.993 901.684 790.596 906.057 791.841 911.477 792.569 917.941 792.903 932.958 793.037 1031.84 792.943 1033.72 793.827 1036.46 794.759 1039.19 795.388 1044.6 796.091 1052.13 796.482 1071.43 796.664 1165.65 796.676 1165.65 795.576 1071.44 795.564 1052.16 795.382 1044.7 794.994 1039.38 794.304 1036.76 793.7 1034.14 792.806 1032.09 791.843 932.963 791.937 917.974 791.803 911.578 791.473 906.282 790.761 902.081 789.566 897.842 787.475 897.538 788.256 782.099 788.247 776.241 787.942 772 787.388 769.909 786.92 767.292 786.043 764.199 784.517 648.965 784.652 642.589 784.19 638.381 783.358 635.251 782.175 629.788 778.989 629.52 780.986 556.498 780.958 513.644 781.184 507.792 780.915 503.572 780.296 500.445 779.354 496.291 777.198 413.741 777.334 383.204 777.659 376.267 777.534 372.575 777.184 368.378 776.197 365.771 775.004 362.044 772.867 361.722 773.632 280.538 773.679 244.114 774.14 239.338 773.919 235.654 773.342 233.589 772.724 230.972 771.45 228.377 769.89 93.9996 769.979 94.0004 771.079 {fill=full xsch=curve}
+T {code[2]} 88 646.03 0 1 0.22 0.22 {layer=10 weight=bold}
+T {code[1]} 88 688.84 0 1 0.22 0.22 {layer=10 weight=bold}
+T {code[0]} 88 731.66 0 1 0.22 0.22 {layer=10 weight=bold}
+T {iout} 88 774.48 0 1 0.22 0.22 {layer=1 weight=bold}
 T {Step from code 3 to 4 of 100 random chips} 1240 569.26 0 0 0.27 0.27 {layer=3 weight=bold}
-L 2 1302 779.26 2172 779.26 {}
+L 2 1338.2 593.26 1338.2 779.26 {}
+L 2 1410.8 593.26 1410.8 779.26 {}
+L 2 1447 593.26 1447 779.26 {}
+L 2 1483.2 593.26 1483.2 779.26 {}
+L 2 1519.5 593.26 1519.5 779.26 {}
+L 2 1592 593.26 1592 779.26 {}
+L 2 1628.2 593.26 1628.2 779.26 {}
+L 2 1664.5 593.26 1664.5 779.26 {}
+L 2 1700.8 593.26 1700.8 779.26 {}
+L 2 1773.2 593.26 1773.2 779.26 {}
+L 2 1809.5 593.26 1809.5 779.26 {}
+L 2 1845.8 593.26 1845.8 779.26 {}
+L 2 1882 593.26 1882 779.26 {}
+L 2 1954.5 593.26 1954.5 779.26 {}
+L 2 1990.8 593.26 1990.8 779.26 {}
+L 2 2027 593.26 2027 779.26 {}
+L 2 2063.2 593.26 2063.2 779.26 {}
+L 2 2135.8 593.26 2135.8 779.26 {}
+L 14 1374.5 593.26 1374.5 779.26 {dash=2}
+L 14 1555.8 593.26 1555.8 779.26 {dash=2}
+L 14 1737 593.26 1737 779.26 {dash=2}
+L 14 1918.2 593.26 1918.2 779.26 {dash=2}
+L 14 2099.5 593.26 2099.5 779.26 {dash=2}
+L 2 1302 769.96 2172 769.96 {}
+L 2 1302 760.66 2172 760.66 {}
+L 2 1302 751.36 2172 751.36 {}
+L 2 1302 742.06 2172 742.06 {}
+L 2 1302 723.46 2172 723.46 {}
+L 2 1302 714.16 2172 714.16 {}
+L 2 1302 704.86 2172 704.86 {}
+L 2 1302 695.56 2172 695.56 {}
+L 2 1302 676.96 2172 676.96 {}
+L 2 1302 667.66 2172 667.66 {}
+L 2 1302 658.36 2172 658.36 {}
+L 2 1302 649.06 2172 649.06 {}
+L 2 1302 630.46 2172 630.46 {}
+L 2 1302 621.16 2172 621.16 {}
+L 2 1302 611.86 2172 611.86 {}
+L 2 1302 602.56 2172 602.56 {}
+L 14 1302 732.76 2172 732.76 {dash=2}
+L 14 1302 686.26 2172 686.26 {dash=2}
+L 14 1302 639.76 2172 639.76 {dash=2}
 T {0} 1296 772.17 0 1 0.22 0.22 {layer=3}
-L 2 1302 732.76 2172 732.76 {}
 T {5} 1296 725.67 0 1 0.22 0.22 {layer=3}
-L 2 1302 686.26 2172 686.26 {}
 T {10} 1296 679.17 0 1 0.22 0.22 {layer=3}
-L 2 1302 639.76 2172 639.76 {}
 T {15} 1296 632.67 0 1 0.22 0.22 {layer=3}
-L 2 1302 593.26 2172 593.26 {}
 T {20} 1296 586.17 0 1 0.22 0.22 {layer=3}
-L 2 1374.5 593.26 1374.5 779.26 {}
 T {-10} 1374.5 783.26 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 1555.8 593.26 1555.8 779.26 {}
 T {-5} 1555.8 783.26 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 1737 593.26 1737 779.26 {}
 T {0} 1737 783.26 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 1918.2 593.26 1918.2 779.26 {}
 T {5} 1918.2 783.26 0 0 0.22 0.22 {layer=3 hcenter=true}
-L 2 2099.5 593.26 2099.5 779.26 {}
 T {10} 2099.5 783.26 0 0 0.22 0.22 {layer=3 hcenter=true}
 B 14 1302 593.26 2172 779.26 {fill=false xsch=plot}
 T {% above the average step} 1737 799.26 0 0 0.22 0.22 {layer=3 hcenter=true}
@@ -403,74 +384,94 @@ B 21 1846.8 714.16 1881 779.26 {fill=full xsch=bar}
 B 21 1919.2 769.96 1953.5 779.26 {fill=full xsch=bar}
 B 21 1955.5 769.96 1989.8 779.26 {fill=full xsch=bar}
 B 21 1991.8 769.96 2026 779.26 {fill=full xsch=bar}
-B 8 20 837.18 423.95 1019.8 {fill=false}
-B 8 20 837.18 26 1019.8 {fill=full}
+B 8 20 837.18 330.08 1071.2 {fill=false}
+B 8 20 837.18 26 1071.2 {fill=full}
 T {What it does} 38 845.18 0 0 0.34 0.34 {layer=8 weight=bold xsch=box}
-T {Turns a number of three bits into a current: 10 uA out of} 38 872.75 0 0 0.27 0.27 {layer=3}
-T {iout for every step.} 38 889.88 0 0 0.27 0.27 {layer=3}
-T {Eight equal cells carry the bias current. X0 sets the gate} 38 907.01 0 0 0.27 0.27 {layer=3}
-T {line: it is a mirror with a closed switch like the others.} 38 924.14 0 0 0.27 0.27 {layer=3}
-T {The bit 2 lets the four cells of X3 out to iout, the bit 1 the} 38 941.27 0 0 0.27 0.27 {layer=3}
-T {two cells of X2, the bit 0 the cell X1.} 38 958.4 0 0 0.27 0.27 {layer=3}
-T {The three inverters X5 close a switch when its bit is} 38 975.53 0 0 0.27 0.27 {layer=3}
-T {high.} 38 992.65 0 0 0.27 0.27 {layer=3}
-B 9 437.95 837.18 809.14 1019.8 {fill=false}
-B 9 437.95 837.18 443.95 1019.8 {fill=full}
-T {Specification and reasons} 455.95 845.18 0 0 0.34 0.34 {layer=9 weight=bold xsch=box}
-T {- Steps equal to a half step: a difference between} 455.95 872.75 0 0 0.27 0.27 {layer=3}
-T {  two cells is what makes them unequal, so all cells} 455.95 889.88 0 0 0.27 0.27 {layer=3}
-T {  are one drawing, X3[3:0] is four of them.} 455.95 907.01 0 0 0.27 0.27 {layer=3}
-T {- The hardest step is the one from 3 to 4: three} 455.95 924.14 0 0 0.27 0.27 {layer=3}
-T {  cells go off, four others come on.} 455.95 941.27 0 0 0.27 0.27 {layer=3}
-T {- Load 5 kOhm to ground: up to 0.35 V at iout,} 455.95 958.4 0 0 0.27 0.27 {layer=3}
-T {  below the largest output voltage of the cell.} 455.95 975.53 0 0 0.27 0.27 {layer=3}
-B 10 823.14 837.18 1445.4 1019.8 {fill=false}
-B 10 823.14 837.18 829.14 1019.8 {fill=full}
-T {Review notes} 841.14 845.18 0 0 0.34 0.34 {layer=10 weight=bold xsch=box}
-T {Look here first:} 841.14 872.75 0 0 0.27 0.27 {layer=10 weight=bold}
-T {- The spread of the step from 3 to 4: 7.3 % of a step for three standard deviations.} 841.14 889.88 0 0 0.27 0.27 {layer=3}
-T {Assumed, not shown yet:} 841.14 907.01 0 0 0.27 0.27 {layer=10 weight=bold}
-T {- The bias current is drawn out of ib by a block that is not drawn here.} 841.14 924.14 0 0 0.27 0.27 {layer=3}
-T {Changed since the last look:} 841.14 941.27 0 0 0.27 0.27 {layer=10 weight=bold}
-T {- none} 841.14 958.4 0 0 0.27 0.27 {layer=3}
-T {Open:} 841.14 975.53 0 0 0.27 0.27 {layer=10 weight=bold}
-T {- How long the output needs after a step, and how high it jumps, is not measured.} 841.14 992.65 0 0 0.27 0.27 {layer=3}
-B 11 1459.4 837.18 2180 1019.8 {fill=false}
-B 11 1459.4 837.18 1465.4 1019.8 {fill=full}
-T {Layout notes} 1477.4 845.18 0 0 0.34 0.34 {layer=11 weight=bold xsch=box}
-T {Matching: all eight cells, X0 to X3, alike: one row, same direction, a dummy at both ends} 1477.4 872.75 0 0 0.27 0.27 {layer=3}
-T {Placement: X0 in the middle, the cells of X3 and X2 on both sides of it, so that a slope across the row} 1477.4 889.88 0 0 0.27 0.27 {layer=3}
-T {acts on all groups alike} 1477.4 907.01 0 0 0.27 0.27 {layer=3}
-T {Wiring: the gate line without current in it; iout away from the bits} 1477.4 924.14 0 0 0.27 0.27 {layer=3}
-T {Wire capacitance already counted: none} 1477.4 941.27 0 0 0.27 0.27 {layer=3}
-T {Shielding: none} 1477.4 958.4 0 0 0.27 0.27 {layer=3}
-T {Supplies and wells: one n-well at VDD} 1477.4 975.53 0 0 0.27 0.27 {layer=3}
-T {Size: eight cells of 4.4 um x 1 um and their switches, about 100 um2 with the wells, an estimate} 1477.4 992.65 0 0 0.27 0.27 {layer=3}
-B 4 20 1035.8 414.52 1185.8 {fill=false}
-T {dac3} 34 1045.8 0 0 0.62 0.62 {layer=4 weight=bold xsch=title}
-T {Current DAC with three bits} 34 1084.8 0 0 0.27 0.27 {layer=3}
-T {Authors: xschem-schematic-skill, example} 34 1106.8 0 0 0.3 0.3 {layer=4 weight=bold}
-T {State: example} 34 1130.8 0 0 0.26 0.26 {layer=10 weight=bold}
-T {Drawn 29 Dec 2026. Numbers at the circuit: tt, 27 C, 1.2 V. No} 34 1150.8 0 0 0.22 0.22 {layer=14}
-T {layout yet: without its wires.} 34 1164.8 0 0 0.22 0.22 {layer=14}
-B 14 430.52 1035.8 1727 1185.8 {fill=false}
-T {Files} 444.52 1044.8 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
-T {cells/dac3.sch, drawn by programs/dac3.py; netlist netlists/dac3.spice; results results/dac3.json} 562.52 1045.8 0 0 0.24 0.24 {layer=3}
-T {Run it yourself} 444.52 1067 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
-T {start xschem in the project's folder, open tb/tb_dac3.sch, press Netlist and Simulate: the nominal condition. All conditions: xsch.py simulate dac3} 562.52 1068 0 0 0.24 0.24 {layer=3}
-B 14 1743 1035.8 2180 1185.8 {fill=false}
-T {Colours} 1757 1044.8 0 0 0.27 0.27 {layer=14 weight=bold}
-B 1 1847 1048.8 1861 1058.8 {fill=full}
-T {wires and the names of nets} 1869 1045.8 0 0 0.24 0.24 {layer=3}
-B 13 1847 1067.8 1861 1077.8 {fill=full}
-T {W / L in um, fingers, equal units m} 1869 1064.8 0 0 0.24 0.24 {layer=3}
-B 21 1847 1086.8 1861 1096.8 {fill=full}
-T {current of a branch, at its supply or ground} 1869 1083.8 0 0 0.24 0.24 {layer=3}
-B 15 1847 1105.8 1861 1115.8 {fill=full}
-T {gm/ID, voltages, resistances} 1869 1102.8 0 0 0.24 0.24 {layer=3}
-B 11 1847 1124.8 1861 1134.8 {fill=full}
-T {for the layout: must be short, must be wide} 1869 1121.8 0 0 0.24 0.24 {layer=3}
-B 8 1847 1143.8 1861 1153.8 {fill=false dash=3}
-T {dashed frames A, B, C ...: devices that must match} 1869 1140.8 0 0 0.24 0.24 {layer=3}
+T {Turns a number of three bits into a} 38 872.75 0 0 0.27 0.27 {layer=3}
+T {current: 10 uA out of iout for every step.} 38 889.88 0 0 0.27 0.27 {layer=3}
+T {Eight equal cells carry the bias current.} 38 907.01 0 0 0.27 0.27 {layer=3}
+T {X0 sets the gate line: it is a mirror with a} 38 924.14 0 0 0.27 0.27 {layer=3}
+T {closed switch like the others. The bit 2} 38 941.27 0 0 0.27 0.27 {layer=3}
+T {lets the four cells of X3 out to iout, the bit} 38 958.4 0 0 0.27 0.27 {layer=3}
+T {1 the two cells of X2, the bit 0 the cell X1.} 38 975.53 0 0 0.27 0.27 {layer=3}
+T {The three inverters X5 close a switch} 38 992.65 0 0 0.27 0.27 {layer=3}
+T {when its bit is high.} 38 1009.8 0 0 0.27 0.27 {layer=3}
+B 9 344.08 837.18 647.55 1071.2 {fill=false}
+B 9 344.08 837.18 350.08 1071.2 {fill=full}
+T {Specification and reasons} 362.08 845.18 0 0 0.34 0.34 {layer=9 weight=bold xsch=box}
+T {- Steps equal to a half step: a difference} 362.08 872.75 0 0 0.27 0.27 {layer=3}
+T {  between two cells is what makes them} 362.08 889.88 0 0 0.27 0.27 {layer=3}
+T {  unequal, so all cells are one drawing,} 362.08 907.01 0 0 0.27 0.27 {layer=3}
+T {  X3[3:0] is four of them.} 362.08 924.14 0 0 0.27 0.27 {layer=3}
+T {- The hardest step is the one from 3 to 4:} 362.08 941.27 0 0 0.27 0.27 {layer=3}
+T {  three cells go off, four others come on.} 362.08 958.4 0 0 0.27 0.27 {layer=3}
+T {- Load 5 kOhm to ground: up to 0.35 V at} 362.08 975.53 0 0 0.27 0.27 {layer=3}
+T {  iout, below the largest output voltage of} 362.08 992.65 0 0 0.27 0.27 {layer=3}
+T {  the cell.} 362.08 1009.8 0 0 0.27 0.27 {layer=3}
+B 10 661.55 837.18 1029 1071.2 {fill=false}
+B 10 661.55 837.18 667.55 1071.2 {fill=full}
+T {Review notes} 679.55 845.18 0 0 0.34 0.34 {layer=10 weight=bold xsch=box}
+T {Look here first:} 679.55 872.75 0 0 0.27 0.27 {layer=10 weight=bold}
+T {- The spread of the step from 3 to 4: 7.3 % of a} 679.55 889.88 0 0 0.27 0.27 {layer=3}
+T {  step for three standard deviations.} 679.55 907.01 0 0 0.27 0.27 {layer=3}
+T {Assumed, not shown yet:} 679.55 924.14 0 0 0.27 0.27 {layer=10 weight=bold}
+T {- The bias current is drawn out of ib by a block that} 679.55 941.27 0 0 0.27 0.27 {layer=3}
+T {  is not drawn here.} 679.55 958.4 0 0 0.27 0.27 {layer=3}
+T {Changed since the last look:} 679.55 975.53 0 0 0.27 0.27 {layer=10 weight=bold}
+T {- none} 679.55 992.65 0 0 0.27 0.27 {layer=3}
+T {Open:} 679.55 1009.8 0 0 0.27 0.27 {layer=10 weight=bold}
+T {- How long the output needs after a step, and how} 679.55 1026.9 0 0 0.27 0.27 {layer=3}
+T {  high it jumps, is not measured.} 679.55 1044 0 0 0.27 0.27 {layer=3}
+B 11 1043 837.18 2180 1071.2 {fill=false}
+B 11 1043 837.18 1049 1071.2 {fill=full}
+T {Layout notes} 1061 845.18 0 0 0.34 0.34 {layer=11 weight=bold xsch=box}
+T {What the circuit needs: equal currents: the step from code 3 to 4 changes seven cells at once, so a slope across the row is the first enemy, a random difference the} 1061 872.75 0 0 0.27 0.27 {layer=3}
+T {second. A voltage drop along VDD counts as much as a difference of the thresholds: 1 mV of it is 1 mV at the gate of a cell} 1061 889.88 0 0 0.27 0.27 {layer=3}
+T {Matching: all eight cells, X0 to X3, alike: one row, same direction, a dummy cell at both ends} 1061 907.01 0 0 0.27 0.27 {layer=3}
+T {Placement: X0 in the middle, the cells of X3 and X2 on both sides of it, so that a slope across the row acts on all groups alike} 1061 924.14 0 0 0.27 0.27 {layer=3}
+T {Wiring: VDD of the row wide and fed from its middle; the gate line carries no current; iout away from the bits} 1061 941.27 0 0 0.27 0.27 {layer=3}
+T {Wire capacitance already counted: none} 1061 958.4 0 0 0.27 0.27 {layer=3}
+T {Currents and widths: 80 uA in VDD, 70 uA in iout at the most} 1061 975.53 0 0 0.27 0.27 {layer=3}
+T {Shielding: none} 1061 992.65 0 0 0.27 0.27 {layer=3}
+T {Supplies and wells: one n-well at VDD} 1061 1009.8 0 0 0.27 0.27 {layer=3}
+T {Size: eight cells of 4.4 um x 1 um and their switches, about 100 um2 with the wells, an estimate} 1061 1026.9 0 0 0.27 0.27 {layer=3}
+T {Done when: the extracted row passes this bench, and VDD drops by less than 1 mV from the first to the last cell} 1061 1044 0 0 0.27 0.27 {layer=3}
+B 4 20 1087.2 414.52 1237.2 {fill=false}
+T {dac3} 34 1097.2 0 0 0.62 0.62 {layer=4 weight=bold xsch=title}
+T {Current DAC with three bits} 34 1136.2 0 0 0.27 0.27 {layer=3}
+T {Authors: xschem-schematic-skill, example} 34 1158.2 0 0 0.3 0.3 {layer=4 weight=bold}
+T {State: example} 34 1182.2 0 0 0.26 0.26 {layer=10 weight=bold}
+T {Drawn 29 Dec 2026. Numbers at the circuit: tt, 27 C, 1.2 V. No} 34 1202.2 0 0 0.22 0.22 {layer=14}
+T {layout yet: without its wires.} 34 1216.2 0 0 0.22 0.22 {layer=14}
+B 14 430.52 1087.2 1727 1237.2 {fill=false}
+T {Last edited} 444.52 1096.2 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
+T {30 Dec 2026, 08:03, by xschem-schematic-skill, example} 562.52 1097.2 0 0 0.24 0.24 {layer=3 weight=bold xsch=edited}
+T {Files} 444.52 1118.4 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
+T {cells/dac3.sch, drawn by programs/dac3.py; netlist netlists/dac3.spice; results results/dac3.json} 562.52 1119.4 0 0 0.24 0.24 {layer=3}
+T {Run it yourself} 444.52 1140.7 0 0 0.27 0.27 {layer=14 weight=bold xsch=box}
+T {start xschem in the project's folder, open tb/tb_dac3.sch, press Netlist and Simulate: the nominal condition. All conditions: xsch.py simulate dac3} 562.52 1141.7 0 0 0.24 0.24 {layer=3}
+B 14 1743 1087.2 2180 1237.2 {fill=false}
+T {Colours} 1757 1096.2 0 0 0.27 0.27 {layer=14 weight=bold}
+B 1 1847 1100.2 1861 1110.2 {fill=full}
+T {wires and the names of nets} 1869 1097.2 0 0 0.24 0.24 {layer=3}
+B 13 1847 1119.2 1861 1129.2 {fill=full}
+T {W / L in um, fingers, equal units m} 1869 1116.2 0 0 0.24 0.24 {layer=3}
+B 21 1847 1138.2 1861 1148.2 {fill=full}
+T {current of a branch, at its supply or ground} 1869 1135.2 0 0 0.24 0.24 {layer=3}
+B 15 1847 1157.2 1861 1167.2 {fill=full}
+T {gm/ID, voltages, resistances} 1869 1154.2 0 0 0.24 0.24 {layer=3}
+B 11 1847 1176.2 1861 1186.2 {fill=full}
+T {for the layout: must be short, must be wide} 1869 1173.2 0 0 0.24 0.24 {layer=3}
+B 8 1847 1195.2 1861 1205.2 {fill=false dash=3}
+T {dashed frames A, B, C ...: devices that must match} 1869 1192.2 0 0 0.24 0.24 {layer=3}
+B 14 20 1251.2 2180 1325.7 {fill=false xsch=history}
+T {History of this sheet} 34 1260.2 0 0 0.27 0.27 {layer=14 weight=bold xsch=history}
+T {time: UTC, newest first} 2166 1261.2 0 1 0.22 0.22 {layer=14 xsch=history}
+T {30 Dec 2026, 08:03} 34 1285.2 0 0 0.24 0.24 {layer=3 xsch=history}
+T {xschem-schematic-skill} 184 1285.2 0 0 0.24 0.24 {layer=4 weight=bold xsch=history}
+T {Here the history begins: 11 devices and blocks} 354 1285.2 0 0 0.24 0.24 {layer=3 xsch=history}
+T {29 Dec 2026} 34 1302.4 0 0 0.24 0.24 {layer=3 xsch=history}
+T {simulation} 184 1302.4 0 0 0.24 0.24 {layer=8 weight=bold xsch=history}
+T {Simulated from this drawing, 45 conditions: all 4 limits met} 354 1302.4 0 0 0.24 0.24 {layer=3 xsch=history}
 B 8 201 185 1020.6 341.5 {fill=false dash=6}
 T {A: eight equal cells} 281 171.52 0 0 0.24 0.24 {layer=8 weight=bold}

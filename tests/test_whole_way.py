@@ -65,7 +65,7 @@ class WholeWay(unittest.TestCase):
         return r.returncode, json.loads(r.stdout)
 
     def test_1_start(self):
-        self.assertEqual(set(self.first), {"xsch.json", "xschemrc", "simulations/.spiceinit", "cells/xschemrc", "tb/xschemrc"})
+        self.assertEqual(set(self.first), {"xsch.json", "xschemrc", "simulations/.spiceinit", "window.tcl", "values.sym", "cells/xschemrc", "tb/xschemrc"})
         self.assertEqual(starter.init(self.folder), [], "a second init changes nothing")
 
     def test_2_netlist(self):

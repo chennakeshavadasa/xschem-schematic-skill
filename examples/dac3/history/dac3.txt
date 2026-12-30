@@ -1,0 +1,2 @@
+# time | who | what was done | fingerprint of the sheet's circuit. Newest last. Written by xsch.py draw and by the button Check and save
+2026-12-30 08:03 | xschem-schematic-skill, example | Here the history begins: 11 devices and blocks | f840282a

@@ -79,10 +79,15 @@ class Drawing:
                         self.marks.append(box)
             elif kind == "A":
                 x, y, r = map(float, f[1:4])
-                self.marks.append((x - r, y - r, x + r, y + r))
+                if "xsch=note" not in f[-1]:
+                    self.marks.append((x - r, y - r, x + r, y + r))
             elif kind == "P":
                 v = list(map(float, f[2:2 + 2 * int(f[1])]))
-                self.marks.append((min(v[::2]), min(v[1::2]), max(v[::2]), max(v[1::2])))
+                if "xsch=curve" in f[-1]:                             # the outline of a curve: no text lies on it, and it stays in its frame
+                    p = list(zip(v[::2], v[1::2]))
+                    self.lines += [(*a, *b) for a, b in zip(p, p[1:])]
+                elif "xsch=note" not in f[-1]:
+                    self.marks.append((min(v[::2]), min(v[1::2]), max(v[::2]), max(v[1::2])))
         self.gather()
 
     def gather(self):
@@ -123,8 +128,10 @@ class Drawing:
 
 
 def on(p, w, inside=False):
-    """Does the point lie on the wire (inside: not on its ends)?"""
+    """Does the point lie on the wire (inside: not on its ends)? A slanted wire is joined at its ends only."""
     (x, y), (a, b, c, d) = p, w
+    if a != c and b != d:
+        return not inside and p in ((a, b), (c, d))
     if a == c == x and min(b, d) <= y <= max(b, d) or b == d == y and min(a, c) <= x <= max(a, c):
         return not inside or p not in ((a, b), (c, d))
     return False

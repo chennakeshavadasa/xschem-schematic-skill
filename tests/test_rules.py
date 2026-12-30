@@ -43,6 +43,8 @@ def other(e, pins, code="", **more):
 # ---- wires
 @plant("slanted-wire")
 def _(e): e.add(CELL, "N 600 440 660 480 {}")
+@plant("slanted-wire")
+def _(e): e.add(CELL, "N 600 430 660 490 {}", "N 660 430 600 490 {}")   # two that cross like those of a latch, but no two devices drive each other
 @plant("loose-end")
 def _(e): e.add(CELL, "N 600 440 660 440 {}")
 @plant("four-meet")

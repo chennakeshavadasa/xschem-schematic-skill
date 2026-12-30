@@ -17,7 +17,7 @@ from .values import UNIT, few, sig
 
 RULES = {
     # ---- wires
-    "slanted-wire": ("a wire is neither level nor upright", "draw it in level and upright pieces; s.wire() makes one turn by itself"),
+    "slanted-wire": ("a wire is neither level nor upright, and is not one of the two crossed connections of a latch", "draw it in level and upright pieces; s.wire() makes one turn by itself. s.cross() and s.latch() are for two devices of which each drives the other"),
     "loose-end": ("a wire ends on no pin and on no other wire", "lead it to the pin, for example s.wire(m1.D, ...), or take the piece away"),
     "four-meet": ("four or more wires meet in one point", "move one branch by 10 or 20 units, so that at most three meet at a dot"),
     "wire-through-device": ("a wire runs through a symbol", "lead the wire round the symbol, or move the symbol"),
@@ -220,6 +220,49 @@ def through(w, i, e=0.37):
     return cut(v - e) and cut(v + e)
 
 
+def cross(a, b):
+    """Do two lines cut each other, not only touch?"""
+    side = lambda p, q, r: (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])  # noqa: E731
+    p, q, r, t = a[:2], a[2:], b[:2], b[2:]
+    return side(p, q, r) * side(p, q, t) < 0 and side(r, t, p) * side(r, t, q) < 0
+
+
+def mirrored(w, v):
+    """Is one slanted wire the mirror image of the other, left and right or top and bottom, so that they cross in the middle?"""
+    for k in (0, 1):                                                  # k: the axis along which they are mirrored
+        a, b = (sorted((q[:2], q[2:]), key=lambda p: p[1 - k]) for q in (w, v))
+        if all(abs(p[1 - k] - q[1 - k]) < 0.1 for p, q in zip(a, b)) and abs(a[0][k] + b[0][k] - a[1][k] - b[1][k]) < 0.1 and (a[0][k] - b[0][k]) * (a[1][k] - b[1][k]) < 0:
+            return True
+    return False
+
+
+def slanted(s):
+    """Slanted wires are for one thing: the two connections of a latch, drawn as lines that cross. Each needs its mirror image that it crosses, and in the circuit two devices of which each drives the other."""
+    todo = [w for w in s.d.wires if w[0] != w[2] and w[1] != w[3]]
+    if not todo:
+        return
+    out, inp = {}, {}
+    for i in s.dev:
+        for n in i.pins:
+            q = ("out" if n == "D" else "in" if n == "G" else "") if {"D", "G", "S"} <= set(i.pins) else i.sym.ways.get(n, "")
+            for way, use in ((("out", "output", "inout"), out), (("in", "input", "inout"), inp)):
+                if q in way:
+                    use.setdefault(s.nets.net(i, n), set()).add(i.name)
+    net = {}
+    for k, w in enumerate(s.d.wires):
+        r = s.nets.root(k)
+        net[w] = min(s.nets.names[r]) if r in s.nets.names else r
+    for w in todo:
+        v = next((v for v in todo if v != w and mirrored(w, v)), None)
+        if not v:
+            yield f"the wire from {at(w[:2])} to {at(w[2:])}"
+        elif w < v:
+            a, b = net[w], net[v]
+            both = lambda x, y: out.get(x, set()) & inp.get(y, set())  # noqa: E731
+            if not (both(a, b) and both(b, a)):
+                yield f"the crossed wires at {at(w[:2])} and {at(v[:2])} join no latch: there are no two devices of which each drives the other"
+
+
 def over(w, v):
     """Do two wires lie over each other along a line, by more than a point?"""
     k = int(w[0] == w[2])                                             # 1: upright
@@ -233,16 +276,16 @@ def wires(s):
             if over(w, v):
                 yield "wire-over-wire", f"the wires from {at(v[:2])} to {at(v[2:])} and from {at(w[:2])} to {at(w[2:])}"
     off = lambda p: any(abs(v / 10 - round(v / 10)) > 1e-6 for v in p)  # noqa: E731
+    for t in slanted(s):
+        yield "slanted-wire", t
     for w in d.wires:
-        if w[0] != w[2] and w[1] != w[3]:
-            yield "slanted-wire", f"the wire from {at(w[:2])} to {at(w[2:])}"
         for p in (w[:2], w[2:]):
             if p not in pins and ends[p] == 1 and not any(on(p, v, True) for v in d.wires):
                 yield "loose-end", f"a wire ends at {at(p)} on nothing"
             if off(p):
                 yield "off-grid", f"the end of a wire at {at(p)}"
         for i in d.inst:
-            if (w[0] == w[2] or w[1] == w[3]) and through(w, i):
+            if through(w, i) if w[0] == w[2] or w[1] == w[3] else any(cross(w, ln) for ln in i.lines):
                 yield "wire-through-device", f"the wire from {at(w[:2])} to {at(w[2:])} runs through {i.name}"
         for t in d.all_texts:
             if overlap(w, t.box, 1) > 2:
@@ -628,7 +671,7 @@ def numbers(s):
             yield "current-place", f"{brief(t.t)} at {where}"
         else:
             seen.append((t, v, rails[q[1]]))
-    for f in (f for k, f in objects(s.text) if k == "P" and f[0] == str(CUR) and "fill=full" in f[-1] and int(f[1]) <= 5):
+    for f in (f for k, f in objects(s.text) if k == "P" and f[0] == str(CUR) and "fill=full" in f[-1] and "xsch=" not in f[-1] and int(f[1]) <= 5):
         yield "current-arrow", f"a filled arrow at ({f[2]}, {f[3]})"
     for t, v, r in seen:
         if r == "supply" and any(g == "ground" and abs(u.box[0] + u.box[2] - t.box[0] - t.box[2]) < 120 and abs(w - v) <= 0.006 * abs(v) for u, w, g in seen):
@@ -770,7 +813,7 @@ def check(project, names=()):
     for ref, P in todo:
         build.use(project)
         found = [(ref + ".sch", r, t) for r, t in look(project, ref, P)]
-        own = {i.ref for i in Drawing(project, project.path(ref + ".sch")).inst if i.sym and project.owner(i.ref) == "own"}
+        own = {i.ref for i in Drawing(project, project.path(ref + ".sch")).inst if i.sym and i.sym.type not in QUIET and project.owner(i.ref) == "own"}
         own |= {f"{ref}.sym"} if os.path.exists(project.path(ref + ".sym")) else set()
         for y in sorted(own - done):
             done.add(y)

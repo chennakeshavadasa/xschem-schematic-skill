@@ -53,7 +53,7 @@ parts (`--part 100 60 700 580 --out detail.png`, in the units of the sheet). The
 
 | Rule | Finds | Repair |
 |---|---|---|
-| `slanted-wire` | a wire is neither level nor upright | draw it in level and upright pieces; s.wire() makes one turn by itself |
+| `slanted-wire` | a wire is neither level nor upright, and is not one of the two crossed connections of a latch | draw it in level and upright pieces; s.wire() makes one turn by itself. s.cross() and s.latch() are for two devices of which each drives the other |
 | `loose-end` | a wire ends on no pin and on no other wire | lead it to the pin, for example s.wire(m1.D, ...), or take the piece away |
 | `four-meet` | four or more wires meet in one point | move one branch by 10 or 20 units, so that at most three meet at a dot |
 | `wire-through-device` | a wire runs through a symbol | lead the wire round the symbol, or move the symbol |

@@ -1,5 +1,5 @@
 """A differential amplifier with five transistors, its symbol and its bench: the example for the whole way from a program to a sheet with recorded results."""
-from xsch import Sheet, symbol, strokes as Y
+from xsch import Sheet, plots as PL, symbol, strokes as Y
 from xsch.layers import S1, S2
 
 DRAWN, STATE = "28 Dec 2026", "example"
@@ -63,8 +63,8 @@ def cell():
         two = lambda k, a, b: [dict(x=f["frequency"], y=f[k], layer=S1, name="nominal", at=a), dict(x=slow["frequency"], y=slow[k], layer=S2, name="slowest condition", at=b)]  # noqa: E731
         ax = dict(xlab="Hz", xr=(10, 1e9), xlog=True, xfmt=power)
         s.plot(30, 600, 700, e + 264 - 600, "Gain over the frequency", two("gain", (20, max(f["gain"]) + 5), (20, max(f["gain"]) - 8)), ylab="dB", yr=(-20, 40), xt=[10 ** k for k in range(1, 10)], yt=range(-20, 41, 10),
-               limits=((0, "gain 1", "below"),), **ax)
-        s.plot(x, e + 14, 470, 250, "Phase over the frequency", two("phase", (20, -40), (20, -65)), ylab="degrees", yr=(-180, 0), xt=[10 ** k for k in range(1, 10, 2)], yt=range(-180, 1, 45), **ax)
+               limits=((0, "gain 1", "below"),), notes=[PL.passes("nominal", 0, same=r["checks"]["gbw"]["nominal"] * 1e6), PL.passes("slowest condition", 0, same=r["checks"]["gbw"]["worst"] * 1e6)], **ax)
+        s.plot(x, e + 14, 470, 250, "Phase over the frequency", two("phase", (20, -40), (20, -65)), ylab="degrees", yr=(-180, 0), xt=[10 ** k for k in range(1, 10, 2)], yt=range(-180, 1, 45), notes=[PL.value("nominal", r["checks"]["gbw"]["nominal"] * 1e6, "{} at gain 1")], **ax)
         c = r["checks"]["vos"]
         q = c["max"] * 1.2
         s.histogram(x + 490, e + 14, 470, 250, f"Offset of {c['runs']} random chips", r["chips"]["vos"], "mV", (-q, q), [-c["max"], -c["max"] / 2, 0, c["max"] / 2, c["max"]], limits=((-c["max"], "limit"), (c["max"], "limit")))
@@ -88,11 +88,15 @@ M6 takes the bias current ib from outside and sets the gate line of M5.""",
             assumed=["1 pF at the output includes the wires.", "ib comes from a bias block that is not drawn here; it is constant over all conditions."],
             open="the range of the input voltage is not measured"),
         layout=dict(
-            matching="M1 with M2 and M3 with M4: same unit, same direction, common centre, dummies at both ends; M5 with M6 in one row",
-            placement="pair in the middle, load above, tail below",
-            wiring="the two drains alike in length and layer; out leaves on the side away from the inputs",
-            supplies="guard ring to VSS around pair and tail; one n-well at VDD for M3 and M4",
-            size=f"{area:.0f} um2 of gates; with dummies and rings about four times that, an estimate"))
+            needs=(f"a small offset: M1 with M2 and M3 with M4 decide it, {r['checks']['vos']['sigma']:.1f} mV for one standard deviation from their areas alone; whatever makes their surroundings unequal comes on top. " if r else "a small offset, set by M1 with M2 and M3 with M4. ")
+            + "Speed is no trouble: 10 fF of wire at out cost 1 % of the unity-gain frequency",
+            matching="M1 with M2 (A B B A, two units each) and M3 with M4 (A B B A): same unit, same direction of current, a dummy finger at each end tied off to its source; M5 with M6 in one row, M6 in the middle of the two units of M5",
+            placement="one column on a centre line: load on top, pair, tail at the bottom; inputs from the left and from the right, out on the side away from both",
+            wiring="x and out alike in length, layer and neighbours between pair and load; tail wide and short, so that both halves see the same source",
+            currents=f"{s.kit.vdd:g} V and at most {r['checks']['idd']['max']:g} uA in all: the narrowest metal and one via carry it" if r else "none",
+            supplies="guard ring to VSS round pair and tail; one n-well at VDD for M3 and M4, its edge as far from both, at least 3 um as an estimate",
+            size=f"{area:.0f} um2 of gates; with dummies and rings about four times that, an estimate",
+            done="the extracted netlist passes this bench at every condition, and the wires at x and out differ by less than 5 fF"))
     s.title("Differential amplifier with five transistors", STATE, DRAWN)
     return s
 
@@ -159,7 +163,7 @@ plot gain phase xlog
 .endc""")])
     if s.record:
         f = s.record["waves"]["nominal"]
-        s.plot(1370, e + 40, 370, 340, "What Simulate shows: gain, nominal condition", [dict(x=f["frequency"], y=f["gain"], layer=S1)], "Hz", "dB", (10, 1e9), (-20, 40), [10 ** k for k in range(1, 10, 2)], range(-20, 41, 10), xlog=True, xfmt=power)
+        s.plot(1370, e + 40, 370, 340, "What Simulate shows: gain, nominal condition", [dict(x=f["frequency"], y=f["gain"], layer=S1)], "Hz", "dB", (10, 1e9), (-20, 40), [10 ** k for k in range(1, 10, 2)], range(-20, 41, 10), xlog=True, xfmt=power, notes=[PL.passes("dB", 0, "{x}: gain 1")])
     s.notes(
         does="""Measures the amplifier in one run: its working point, then its gain over the frequency.
 L1 closes the loop for direct voltage, so the amplifier finds its working point as a follower. For every frequency above 10 Hz L1 is an open line and C1 holds inn still: the gain is that of the open loop.""",
