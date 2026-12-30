@@ -3,6 +3,7 @@
 ## 1.4
 
 - The check wants a picture in every symbol: a word or a single short stroke in a box counts as empty.
+- Verilog beside ngspice: an output that is 1 from the start may never reach the analog side (tested).
 - Mixed runs: four more traps (trim codes at time 0, an old copy of a block in the top's netlist, a watchdog on a busy machine, `method=trap` with a ring), and why every block's own values have to be read again when the blocks are joined.
 
 ## 1.3

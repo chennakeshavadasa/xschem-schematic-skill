@@ -104,10 +104,12 @@ meas tran two find v(q1) at=25n
 """
     LOW, MOMENT = "0 0 3n 0 3.1n 1.2", "0 1.2 1n 1.2 1.1n 0 3n 0 3.1n 1.2"
 
-    def count(self, reset, scale="`timescale 1ns/1ps\n"):
+    BODY = " always @(posedge clk or negedge rst_n) if (!rst_n) q <= 0; else q <= q + 1;\n"
+
+    def count(self, reset, scale="`timescale 1ns/1ps\n", ports="output reg [1:0] q", body=BODY):
         with tempfile.TemporaryDirectory(prefix="xsch_test_") as d:
             with open(os.path.join(d, "cnt.v"), "w") as f:
-                f.write(scale + "module cnt(input clk, input rst_n, output reg [1:0] q);\n always @(posedge clk or negedge rst_n) if (!rst_n) q <= 0; else q <= q + 1;\nendmodule\n")
+                f.write(scale + f"module cnt(input clk, input rst_n, {ports});\n{body}endmodule\n")
             code, out = tools.run([os.path.join(icarus(), "bin", "iverilog"), "-g2012", "-o", "cnt", "-s", "cnt", "cnt.v"], 60, d, dict(os.environ))
             self.assertEqual(code, 0, out)
             with open(os.path.join(d, "cnt"), "rb") as f:
@@ -121,6 +123,10 @@ meas tran two find v(q1) at=25n
 
     def test_reset_without_an_edge(self):
         self.assertEqual(self.count(self.LOW), (0, 0))
+
+    def test_high_from_the_start(self):
+        """An output that is 1 at time 0 through a variable with a value in its declaration, and never changes, is not handed over; with a delay it is."""
+        self.assertEqual(self.count(self.MOMENT, ports="output [1:0] q", body=" reg r = 1;\n assign q[0] = r;\n assign #1 q[1] = r;\n"), (0, 1.2))
 
     def test_without_timescale(self):
         self.assertEqual(self.count(self.MOMENT, ""), (0, 0))

@@ -58,11 +58,13 @@ A3 [d1 d0] [q1 q0] dac
 `iverilog -g2012 -o cnt -s cnt cnt.v` makes the file `cnt` that stands in `sim_args`; it lies in the folder where ngspice runs. The inputs stand in the order of the module's ports, then the outputs; a bus `[1:0]` begins with its highest bit.
 The library `libvvp` has to be found (`LD_LIBRARY_PATH`).
 
-Three things fail **without a message**; all outputs then stay at 0 V:
+Four things fail **without a message**; the outputs then stay at 0 V:
 
 - **No `` `timescale`` in the Verilog file.** Its unit of time is then a second, and the counter never moves within nanoseconds.
 - **An asynchronous reset that is active from the start.** `always @(posedge clk or negedge rst_n)` needs an edge, and a reset that is low from time zero gives none: the registers stay unknown, and the bridge shows unknown as 0 V. Begin
   with the reset inactive for a moment, or let a clock edge see it.
+- **An output that is 1 from the start and never changes.** If its value comes from a variable with a value in its declaration (`reg r = 1; assign q = r;`), ngspice never hears of it. Give every output of the wrapper a delay (`assign #1 q = r;`),
+  and let the program compare each static line, a trim code for instance, with the number that the logic was given.
 - **Unknown bits in general.** 0 V at an output can mean "0" or "unknown". Write one line with `$monitor` in the Verilog file for the first run.
 
 ngspice sets `trtol` to 1 as soon as one digital part is in the circuit ("Reducing trtol to 1"). A comparison without the logic needs `.options trtol=1`, or it is run less finely.
