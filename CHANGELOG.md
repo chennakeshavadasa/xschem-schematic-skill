@@ -2,6 +2,8 @@
 
 ## 1.4
 
+- Drawing: sheets like the figures of a textbook, with the signal, also for small cells of logic; and a redrawn circuit is compared with the old netlist.
+- Mixed runs: the largest step that a clocked comparator allows, and start values from the block alone.
 - The check wants a picture in every symbol: a word or a single short stroke in a box counts as empty.
 - Verilog beside ngspice: an output that is 1 from the start may never reach the analog side (tested).
 - Verilog beside ngspice: ngspice 47 loses a clock edge that comes at the instant of an output of the logic or right after it, without a message. `cosim_edge.py` shows it and tries 4500 random edges, `ngspice_cosim_edge.patch` repairs it (second form; the first one missed the same instant).

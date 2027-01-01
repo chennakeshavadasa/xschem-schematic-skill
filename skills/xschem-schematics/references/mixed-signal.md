@@ -109,6 +109,10 @@ Found in long runs of a mixed-signal circuit of some thousand transistors beside
 Not every block has to be transistors in every run. A block that rests is represented by a stand-in: it draws its recorded current, loads its lines with its real input capacitance, and drives its outputs to the levels it has at rest.
 Each stand-in is compared once with its transistors, and a table on the bench says which block was represented how. Its error has to be on the bad side.
 
+- **The largest step.** The logic wakes the analog solver only at its own edges; in between the step grows up to the largest one of `.tran`. A clocked comparator then regenerates inside a step or two and can decide wrongly, without a message: a circuit that is right by itself
+  reads wrong in the whole. Give the run a largest step well below the latch's time constant times ten, and show by halving it that no answer changes.
+- **Start values of a big circuit.** Where the whole finds no operating point, start the analog block alone, and give its node voltages to the whole as start values.
+
 ## Before you believe the result
 
 1. Replace one modelled block by its transistors for a few clock periods, at the slowest corner, and compare edges and currents.

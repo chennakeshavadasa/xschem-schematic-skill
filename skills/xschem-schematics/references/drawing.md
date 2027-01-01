@@ -27,6 +27,17 @@ Draw in this order: `notes` and `title` go below whatever is there. When a part 
 - One unit and `m` say how a device is laid out: a transistor of 28 um is 7 um with `m=4`, or 14 um with two fingers and `m=2`. A capacitor of 1 pF is many equal squares of at most 10 um a side, not one of 26 um. A long resistor is a row of equal ones.
 - More than about 25 devices: make blocks with their own sheets and symbols.
 
+### Like a figure in a textbook
+
+This comes before every other rule of drawing: the reader follows the signal with one finger.
+
+- Signal from left to right, supply on top, ground below, feedback above or below the forward path and never through it. One column for one stage.
+- Two pins that belong together are joined by one short straight wire. Move the device before you bend the wire. A name in place of a wire only for lines that go everywhere (clock, bias, enable) or to another stage.
+- Known groups in their known shape: a pair side by side with its tail below, a mirror with both gates on one line, a latch with its cross in the middle, an inverter with PMOS above NMOS, a gate of logic with its series devices in one column.
+- The same holds for small cells of your own logic. They are opened as often as the big sheets.
+- A program that draws tends to minimise crossings or area and ends with a maze. Let it place the groups along the signal first and give it a score for bends and wire length for each connection; look at every sheet above the limit.
+- **A new drawing of a finished circuit has to be the same circuit.** Compare both netlists by program: devices, sizes, connections, order of the pins. A gate shorted by a nicer wire looks perfect.
+
 ## Numbers at the circuit
 
 - W / L, fingers and units stand beside every transistor by themselves. `s.gmid(m1, m2)` adds the recorded gm/ID, `s.beside(m5, f"VDS {s.op(m5, 'vds') * 1e3:.0f} mV")` a line of your own, also from the results.
